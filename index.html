@@ -195,11 +195,11 @@
     }
     .blush-pct { font-size: 0.75rem; font-weight: 700; color: #fff; }
     .chat-box {
-      max-height: 190px;
+      max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       padding-right: 4px;
     }
     .msg {
@@ -214,6 +214,54 @@
       font-size: 0.75rem;
       color: #e9d8ff;
       margin-left: 4px;
+    }
+    .spotify-card {
+      background: linear-gradient(135deg, rgba(29, 185, 84, 0.22), rgba(255, 92, 138, 0.2));
+      border: 1px solid rgba(29, 185, 84, 0.55);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .spotify-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .spotify-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #7ef5a8;
+      letter-spacing: 0.02em;
+    }
+    .spotify-track {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .spotify-artist {
+      font-size: 0.84rem;
+      color: #e5d8fa;
+    }
+    .spotify-note {
+      font-size: 0.84rem;
+      color: #ffd6e4;
+      font-style: italic;
+    }
+    .spotify-link {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #1db954;
+      color: #0b1910;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
     }
     .toast {
       font-size: 0.85rem;
@@ -311,7 +359,7 @@
       <strong>Chat ao vivo</strong>
       <div class="chat-box" id="chatBox"></div>
       <div class="row">
-        <input id="chatInput" type="text" placeholder="Escreva uma mensagem..." />
+        <input id="chatInput" type="text" placeholder='Ex: "dedique uma musica para ela"' />
         <button id="sendChatBtn">Enviar</button>
       </div>
     </div>
@@ -342,6 +390,39 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+
+    const ROMANTIC_SONGS = [
+      {
+        title: "Me Lambe",
+        artist: "Jão",
+        note: "Essa é pra lembrar que o meu coração é todo seu, Maria 💕"
+      },
+      {
+        title: "Euphoria",
+        artist: "BTS (Jungkook)",
+        note: "Você é a minha paz e o meu lugar favorito no mundo ✨💜"
+      },
+      {
+        title: "Alinhamento Milenar",
+        artist: "Jão",
+        note: "De todas as histórias, a nossa é a que eu mais amo viver 💖"
+      },
+      {
+        title: "Serendipity",
+        artist: "BTS (Jimin)",
+        note: "Encontrar você foi o melhor acaso da minha vida 🥰"
+      },
+      {
+        title: "Yellow",
+        artist: "Coldplay",
+        note: "Dedicada pra você iluminar o dia assim como ilumina o meu 💛"
+      },
+      {
+        title: "Perfect",
+        artist: "Ed Sheeran",
+        note: "Do jeitinho que você é, você já é perfeita pra mim 🌹"
+      }
+    ];
 
     const whoAmIEl = document.getElementById("whoAmI");
     const roomCodeEl = document.getElementById("roomCode");
@@ -379,6 +460,7 @@
 
     let currentBlush = 0;
     let latestPartnerMood = "Feliz 😄";
+    let songIndex = 0;
     let unsubPartner = null;
     let unsubReaction = null;
     let unsubBlush = null;
@@ -393,6 +475,31 @@
 
     function getPartnerName() {
       return whoAmIEl.value === "Isaac" ? "Maria" : "Isaac";
+    }
+
+    function normalizePlain(text = "") {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function wantsRomanticDedicationForHer(text = "") {
+      const n = normalizePlain(text);
+      const hasDedicate = /\bdedic[a-z]*\b/.test(n);
+      const hasSong = /\b(musica|som|playlist)\b/.test(n);
+      const forHer = /\b(ela|maria|namorada)\b/.test(n);
+      return hasDedicate && (hasSong || forHer);
+    }
+
+    function pickRomanticSong() {
+      const song = ROMANTIC_SONGS[songIndex % ROMANTIC_SONGS.length];
+      songIndex += 1;
+      const queryUrl = `https://open.spotify.com/search/${encodeURIComponent(`${song.title} ${song.artist}`)}`;
+      return {
+        ...song,
+        spotifyUrl: queryUrl
+      };
     }
 
     function applyPartnerAppearance(partnerName) {
@@ -444,11 +551,7 @@
     }
 
     function mentionsMaria(text = "") {
-      const normalized = text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-      return /\bmaria\b/.test(normalized);
+      return /\bmaria\b/.test(normalizePlain(text));
     }
 
     function buildMoodReply(sender, moodText, incomingText, isIsaacTrigger = false) {
@@ -503,6 +606,50 @@
       });
     }
 
+    function renderSpotifyCard(item) {
+      const card = document.createElement("div");
+      card.className = "spotify-card";
+
+      const top = document.createElement("div");
+      top.className = "spotify-top";
+
+      const badge = document.createElement("span");
+      badge.className = "spotify-badge";
+      badge.textContent = `🎵 Música dedicada por ${item.sender} para Maria`;
+      top.appendChild(badge);
+
+      const moodTag = document.createElement("span");
+      moodTag.className = "mood-tag";
+      moodTag.textContent = `[${item.mood || "Apaixonado(a) 🥰"}]`;
+      top.appendChild(moodTag);
+
+      const trackEl = document.createElement("div");
+      trackEl.className = "spotify-track";
+      trackEl.textContent = `🎶 ${item.songTitle}`;
+
+      const artistEl = document.createElement("div");
+      artistEl.className = "spotify-artist";
+      artistEl.textContent = `Artista: ${item.songArtist}`;
+
+      const noteEl = document.createElement("div");
+      noteEl.className = "spotify-note";
+      noteEl.textContent = `“${item.songNote}”`;
+
+      const linkEl = document.createElement("a");
+      linkEl.className = "spotify-link";
+      linkEl.href = item.spotifyUrl;
+      linkEl.target = "_blank";
+      linkEl.rel = "noopener noreferrer";
+      linkEl.textContent = "Abrir no Spotify ↗";
+
+      card.appendChild(top);
+      card.appendChild(trackEl);
+      card.appendChild(artistEl);
+      card.appendChild(noteEl);
+      card.appendChild(linkEl);
+      return card;
+    }
+
     function connectRoom() {
       const room = getSanitizedRoom();
       const me = whoAmIEl.value;
@@ -548,6 +695,10 @@
         chatBoxEl.innerHTML = "";
         snap.forEach((child) => {
           const item = child.val();
+          if (item.type === "spotify_dedication") {
+            chatBoxEl.appendChild(renderSpotifyCard(item));
+            return;
+          }
           const div = document.createElement("div");
           div.className = "msg";
           const strong = document.createElement("strong");
@@ -589,6 +740,38 @@
       const room = getSanitizedRoom();
       const me = whoAmIEl.value;
       const partner = getPartnerName();
+
+      if (wantsRomanticDedicationForHer(text)) {
+        const song = pickRomanticSong();
+        const loveMood = "Apaixonado(a) 🥰";
+
+        push(ref(db, `rooms/${room}/chat`), {
+          sender: me,
+          text,
+          mood: loveMood,
+          ts: Date.now()
+        });
+
+        publishMyState(loveMood);
+        applyMouthMood(loveMood);
+        triggerHappyPulse();
+        partnerReactionEl.textContent = `Dediquei "${song.title}" (${song.artist}) no Spotify para a Maria! 💕🎵`;
+
+        push(ref(db, `rooms/${room}/chat`), {
+          type: "spotify_dedication",
+          sender: me,
+          mood: loveMood,
+          songTitle: song.title,
+          songArtist: song.artist,
+          songNote: song.note,
+          spotifyUrl: song.spotifyUrl,
+          ts: Date.now() + 1
+        });
+
+        chatInputEl.value = "";
+        return;
+      }
+
       const heardMaria = mentionsMaria(text);
 
       let myCurrentMood = myMoodEl.value;
