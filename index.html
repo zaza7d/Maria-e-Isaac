@@ -3,172 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maria & Isaac — Conexão ao Vivo</title>
+  <title>Maria &amp; Isaac — Nosso Cantinho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg-1: #140d1d;
+      --bg-2: #261638;
+      --card: rgba(255, 245, 250, 0.06);
+      --card-inner: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 194, 218, 0.16);
+      --text: #fff7fa;
+      --muted: #dfc8d8;
+      --rose: #ff6b9d;
+      --rose-soft: rgba(255, 107, 157, 0.18);
+      --lavender: #c9a6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
     body {
       min-height: 100vh;
-      background: linear-gradient(135deg, #1a1025, #2d1b4e);
-      color: #fff;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 107, 157, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(186, 138, 255, 0.15), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 18px 14px 32px;
     }
+
     .app {
       width: 100%;
-      max-width: 520px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
-      padding: 20px;
-      backdrop-filter: blur(12px);
+      max-width: 500px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
-    h1 { font-size: 1.3rem; text-align: center; }
-    .sub { font-size: 0.85rem; color: #d8c7f5; text-align: center; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, button {
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 10px 12px;
-      font-size: 0.95rem;
+
+    .header {
+      text-align: center;
+      padding: 6px 10px;
     }
-    input, select {
-      background: rgba(0, 0, 0, 0.3);
-      color: #fff;
-      flex: 1;
-      min-width: 120px;
+
+    .header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffd1e3, #e6c9ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    button {
-      background: #ff5c8a;
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
     }
-    button.secondary { background: rgba(255, 255, 255, 0.16); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7ef2b6;
+      box-shadow: 0 0 8px rgba(126, 242, 182, 0.8);
+    }
+
     .card {
-      background: rgba(0, 0, 0, 0.25);
-      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       padding: 16px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffe3ee;
+      letter-spacing: 0.01em;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select, button {
+      border-radius: 13px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input, select {
+      background: rgba(16, 9, 24, 0.55);
+      border: 1px solid rgba(255, 214, 232, 0.16);
+      color: var(--text);
+      padding: 10px 12px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(255, 138, 178, 0.55);
+      box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.14);
+    }
+
+    button {
+      padding: 10px 14px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 182, 208, 0.35);
+      background: linear-gradient(135deg, #ff6b9d, #e45389);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 107, 157, 0.28);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.soft {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 214, 232, 0.16);
+      color: #ffeaf2;
+      box-shadow: none;
+    }
+
+    button.soft:hover {
+      background: rgba(255, 107, 157, 0.16);
+      border-color: rgba(255, 145, 184, 0.35);
+    }
+
     .stage {
       display: flex;
       align-items: center;
       gap: 16px;
       padding: 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      background: var(--card-inner);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     }
-    .stage.blush { box-shadow: 0 0 24px rgba(255, 92, 138, 0.75); }
-    .avatar-wrap {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: #ffe8d6;
+
+    .stage.blush-glow {
+      border-color: rgba(255, 118, 165, 0.65);
+      box-shadow: 0 0 28px rgba(255, 107, 157, 0.35);
+    }
+
+    .stage.pulse {
+      transform: scale(1.015);
+    }
+
+    .avatar-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(255, 224, 236, 0.16), rgba(196, 153, 255, 0.14));
+      border: 1.5px solid rgba(255, 214, 232, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       flex-shrink: 0;
-      border: 3px solid #fff;
-      overflow: hidden;
       cursor: pointer;
+      overflow: hidden;
     }
-    .hair {
-      position: absolute;
-      top: 0;
-      width: 100%;
-      height: 46%;
+
+    .avatar-box svg {
+      width: 92px;
+      height: 92px;
     }
-    .hair.maria {
-      background: #141118;
-      height: 85%;
-      border-radius: 40px 40px 12px 12px;
-    }
-    .hair.isaac {
-      background: #e88d2a;
-      height: 48%;
-      border-radius: 50% 50% 25% 25%;
-    }
-    .face {
-      position: relative;
-      z-index: 2;
-      width: 52px;
-      height: 44px;
-      margin-top: 14px;
+
+    .info-col {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
     }
-    .eyes { display: flex; gap: 14px; }
-    .eye {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
+
+    .info-line {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.35;
     }
-    .eye.maria { background: #4a2511; }
-    .eye.isaac { background: #2e8b57; }
-    .cheeks {
-      position: absolute;
-      top: 22px;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      padding: 0 2px;
-      opacity: 0;
-      transition: opacity 0.25s ease;
+
+    .info-line span {
+      color: var(--muted);
+      font-weight: 500;
     }
-    .blush .cheeks { opacity: 1; }
-    .cheek {
-      width: 11px;
-      height: 6px;
-      border-radius: 50%;
-      background: #ff4d79;
+
+    .reaction-badge {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      color: #ffb8d0;
+      min-height: 18px;
+      font-weight: 500;
     }
-    .mouth {
-      width: 16px;
-      height: 8px;
-      border-bottom: 3px solid #3a1c1c;
-      border-radius: 0 0 12px 12px;
-    }
-    .chat-box {
-      max-height: 180px;
+
+    .chat-list {
+      max-height: 190px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-right: 4px;
+      gap: 7px;
+      padding-right: 2px;
     }
-    .msg {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.9rem;
+
+    .chat-bubble {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      word-break: break-word;
     }
-    .msg strong { color: #ff9ebb; }
-    .toast {
-      font-size: 0.85rem;
-      color: #ffd6e4;
-      min-height: 18px;
-      margin-top: 4px;
+
+    .chat-bubble.mine {
+      background: rgba(255, 107, 157, 0.14);
+      border-color: rgba(255, 138, 178, 0.24);
+    }
+
+    .chat-author {
+      font-weight: 700;
+      color: #ff9ec0;
+      margin-right: 4px;
+    }
+
+    .chat-bubble.mine .chat-author {
+      color: #ffd3e3;
+    }
+
+    .blush-layer {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .stage.blush-glow .blush-layer {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div>
+    <div class="header">
       <h1>Maria &amp; Isaac</h1>
-      <p class="sub" id="connStatus">Conectando ao Firebase...</p>
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="connStatus">Conectando...</span>
+      </div>
     </div>
 
     <div class="card">
@@ -183,44 +288,50 @@
     </div>
 
     <div class="card">
-      <strong id="partnerTitle">Vendo: Maria</strong>
+      <div class="card-title" id="partnerTitle">Vendo: Maria</div>
       <div class="stage" id="partnerStage">
-        <div class="avatar-wrap" id="partnerAvatar" title="Toque no personagem">
-          <div class="hair maria" id="partnerHair"></div>
-          <div class="face">
-            <div class="eyes">
-              <div class="eye maria" id="eyeLeft"></div>
-              <div class="eye maria" id="eyeRight"></div>
-            </div>
-            <div class="cheeks">
-              <div class="cheek"></div>
-              <div class="cheek"></div>
-            </div>
-            <div class="mouth" id="partnerMouth"></div>
-          </div>
+        <div class="avatar-box" id="partnerAvatar" title="Toque para mandar carinho">
+          <svg id="characterSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <g id="backHairGroup"></g>
+            <rect x="52" y="76" width="16" height="14" rx="7" fill="#f3c6a5" />
+            <ellipse cx="60" cy="60" rx="25" ry="27" fill="#ffd8bc" />
+            <g class="blush-layer">
+              <ellipse cx="43" cy="67" rx="6.5" ry="3.8" fill="#ff6b9d" opacity="0.75" />
+              <ellipse cx="77" cy="67" rx="6.5" ry="3.8" fill="#ff6b9d" opacity="0.75" />
+            </g>
+            <g id="eyesGroup">
+              <circle cx="50" cy="60" r="3.6" fill="#2d1b2e" />
+              <circle cx="70" cy="60" r="3.6" fill="#2d1b2e" />
+              <circle cx="51.2" cy="58.7" r="1.2" fill="#ffffff" />
+              <circle cx="71.2" cy="58.7" r="1.2" fill="#ffffff" />
+            </g>
+            <path id="mouthPath" d="M 54 71 Q 60 76 66 71" fill="none" stroke="#6b2d42" stroke-width="2.4" stroke-linecap="round" />
+            <g id="frontHairGroup"></g>
+          </svg>
         </div>
-        <div>
-          <p id="partnerMood">Humor: Feliz 😄</p>
-          <p id="partnerActivity">Atividade: Conversando 💬</p>
-          <p class="toast" id="partnerReaction"></p>
+
+        <div class="info-col">
+          <div class="info-line"><span>Humor:</span> <strong id="partnerMood">Feliz 😄</strong></div>
+          <div class="info-line"><span>Atividade:</span> <strong id="partnerActivity">Conversando 💬</strong></div>
+          <div class="reaction-badge" id="partnerReaction"></div>
         </div>
       </div>
 
       <div class="row">
         <button id="pokeBtn">Toque</button>
-        <button id="kissBtn" class="secondary">Beijo</button>
-        <button id="blushBtn" class="secondary">Deixar com vergonha</button>
+        <button id="kissBtn" class="soft">Beijo</button>
+        <button id="blushBtn" class="soft">Deixar com vergonha</button>
       </div>
     </div>
 
     <div class="card">
-      <strong>Meu estado atual</strong>
+      <div class="card-title">Meu estado atual</div>
       <div class="row">
         <select id="myMood">
           <option value="Feliz 😄">Feliz 😄</option>
+          <option value="Apaixonado(a) 🥰">Apaixonado(a) 🥰</option>
           <option value="Triste 😢">Triste 😢</option>
           <option value="Bravo 😠">Bravo 😠</option>
-          <option value="Apaixonado(a) 🥰">Apaixonado(a) 🥰</option>
           <option value="Com sono 😴">Com sono 😴</option>
         </select>
         <select id="myActivity">
@@ -236,8 +347,8 @@
     </div>
 
     <div class="card">
-      <strong>Chat ao vivo</strong>
-      <div class="chat-box" id="chatBox"></div>
+      <div class="card-title">Chat ao vivo</div>
+      <div class="chat-list" id="chatBox"></div>
       <div class="row">
         <input id="chatInput" type="text" placeholder="Escreva uma mensagem..." />
         <button id="sendChatBtn">Enviar</button>
@@ -279,9 +390,10 @@
     const partnerTitleEl = document.getElementById("partnerTitle");
     const partnerStageEl = document.getElementById("partnerStage");
     const partnerAvatarEl = document.getElementById("partnerAvatar");
-    const partnerHairEl = document.getElementById("partnerHair");
-    const eyeLeftEl = document.getElementById("eyeLeft");
-    const eyeRightEl = document.getElementById("eyeRight");
+    const backHairGroup = document.getElementById("backHairGroup");
+    const frontHairGroup = document.getElementById("frontHairGroup");
+    const eyesGroup = document.getElementById("eyesGroup");
+    const mouthPath = document.getElementById("mouthPath");
     const partnerMoodEl = document.getElementById("partnerMood");
     const partnerActivityEl = document.getElementById("partnerActivity");
     const partnerReactionEl = document.getElementById("partnerReaction");
@@ -306,71 +418,128 @@
       return whoAmIEl.value === "Isaac" ? "Maria" : "Isaac";
     }
 
-    function applyPartnerAppearance(partnerName) {
+    function renderCharacter(partnerName) {
       partnerTitleEl.textContent = `Vendo: ${partnerName}`;
+
       if (partnerName === "Maria") {
-        partnerHairEl.className = "hair maria";
-        eyeLeftEl.className = "eye maria";
-        eyeRightEl.className = "eye maria";
+        backHairGroup.innerHTML = `
+          <path d="M 33 52 C 30 78, 32 98, 42 106 L 78 106 C 88 98, 90 78, 87 52 C 85 30, 35 30, 33 52 Z" fill="#18131f" />
+          <path d="M 40 46 C 38 70, 40 88, 46 98" fill="none" stroke="#372947" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+        `;
+        frontHairGroup.innerHTML = `
+          <path d="M 34 52 C 38 33, 82 33, 86 52 C 79 44, 68 44, 61 52 C 54 44, 42 44, 34 52 Z" fill="#18131f" />
+        `;
+        eyesGroup.innerHTML = `
+          <circle cx="50" cy="60" r="3.8" fill="#3a1c14" />
+          <circle cx="70" cy="60" r="3.8" fill="#3a1c14" />
+          <circle cx="51.3" cy="58.6" r="1.3" fill="#ffffff" />
+          <circle cx="71.3" cy="58.6" r="1.3" fill="#ffffff" />
+          <path d="M 45 58 L 42 56 M 75 58 L 78 56" stroke="#18131f" stroke-width="1.8" stroke-linecap="round" />
+        `;
       } else {
-        partnerHairEl.className = "hair isaac";
-        eyeLeftEl.className = "eye isaac";
-        eyeRightEl.className = "eye isaac";
+        backHairGroup.innerHTML = "";
+        frontHairGroup.innerHTML = `
+          <circle cx="40" cy="42" r="9.5" fill="#e87d24" />
+          <circle cx="52" cy="36" r="10.5" fill="#f38c2e" />
+          <circle cx="66" cy="36" r="10.5" fill="#e87d24" />
+          <circle cx="80" cy="42" r="9.5" fill="#f38c2e" />
+          <circle cx="35" cy="51" r="8" fill="#de731d" />
+          <circle cx="85" cy="51" r="8" fill="#de731d" />
+          <path d="M 43 45 Q 50 51 56 45 Q 64 52 72 45" fill="none" stroke="#ffb366" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+        `;
+        eyesGroup.innerHTML = `
+          <circle cx="50" cy="60" r="3.8" fill="#2d7a4f" />
+          <circle cx="70" cy="60" r="3.8" fill="#2d7a4f" />
+          <circle cx="51.3" cy="58.6" r="1.3" fill="#ffffff" />
+          <circle cx="71.3" cy="58.6" r="1.3" fill="#ffffff" />
+        `;
       }
     }
 
-    function triggerBlush() {
-      partnerStageEl.classList.add("blush");
-      setTimeout(() => partnerStageEl.classList.remove("blush"), 2200);
+    function applyMoodExpression(moodText = "") {
+      const m = moodText.toLowerCase();
+      if (m.includes("triste")) {
+        mouthPath.setAttribute("d", "M 54 75 Q 60 69 66 75");
+      } else if (m.includes("bravo")) {
+        mouthPath.setAttribute("d", "M 54 73 L 66 73");
+      } else if (m.includes("apaixonado")) {
+        mouthPath.setAttribute("d", "M 53 70 Q 60 79 67 70 Z");
+      } else {
+        mouthPath.setAttribute("d", "M 54 71 Q 60 76 66 71");
+      }
+    }
+
+    function animateStage(blush = false) {
+      partnerStageEl.classList.add("pulse");
+      if (blush) partnerStageEl.classList.add("blush-glow");
+      setTimeout(() => {
+        partnerStageEl.classList.remove("pulse");
+      }, 280);
+      if (blush) {
+        setTimeout(() => {
+          partnerStageEl.classList.remove("blush-glow");
+        }, 2400);
+      }
+    }
+
+    function getSanitizedRoom() {
+      return (roomCodeEl.value || "nosso-cantinho")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]/g, "-");
     }
 
     function connectRoom() {
-      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const room = getSanitizedRoom();
       const me = whoAmIEl.value;
       const partner = getPartnerName();
 
-      applyPartnerAppearance(partner);
-      connStatusEl.textContent = `Sala: ${room} • Conectado como ${me}`;
+      renderCharacter(partner);
+      connStatusEl.textContent = `Sala: ${room} • ${me}`;
 
       if (unsubPartner) unsubPartner();
       if (unsubReaction) unsubReaction();
       if (unsubChat) unsubChat();
 
-      const myStateRef = ref(db, `rooms/${room}/users/${me}`);
-      set(myStateRef, {
+      set(ref(db, `rooms/${room}/users/${me}`), {
         mood: myMoodEl.value,
         activity: myActivityEl.value,
         updatedAt: Date.now()
       });
 
-      const partnerRef = ref(db, `rooms/${room}/users/${partner}`);
-      unsubPartner = onValue(partnerRef, (snap) => {
+      unsubPartner = onValue(ref(db, `rooms/${room}/users/${partner}`), (snap) => {
         const data = snap.val();
         if (data) {
-          partnerMoodEl.textContent = `Humor: ${data.mood || "Feliz 😄"}`;
-          partnerActivityEl.textContent = `Atividade: ${data.activity || "Conversando 💬"}`;
+          const mood = data.mood || "Feliz 😄";
+          partnerMoodEl.textContent = mood;
+          partnerActivityEl.textContent = data.activity || "Conversando 💬";
+          applyMoodExpression(mood);
         } else {
-          partnerMoodEl.textContent = "Humor: Aguardando...";
-          partnerActivityEl.textContent = "Atividade: Offline";
+          partnerMoodEl.textContent = "Aguardando...";
+          partnerActivityEl.textContent = "Offline";
+          applyMoodExpression("");
         }
       });
 
-      const reactionRef = ref(db, `rooms/${room}/reactions/${partner}`);
-      unsubReaction = onValue(reactionRef, (snap) => {
+      unsubReaction = onValue(ref(db, `rooms/${room}/reactions/${partner}`), (snap) => {
         const rx = snap.val();
         if (!rx) return;
         partnerReactionEl.textContent = rx.text || "";
-        if (rx.blush) triggerBlush();
+        animateStage(Boolean(rx.blush));
       });
 
-      const chatRef = query(ref(db, `rooms/${room}/chat`), limitToLast(30));
-      unsubChat = onValue(chatRef, (snap) => {
+      unsubChat = onValue(query(ref(db, `rooms/${room}/chat`), limitToLast(35)), (snap) => {
+        const meNow = whoAmIEl.value;
         chatBoxEl.innerHTML = "";
         snap.forEach((child) => {
           const item = child.val();
           const div = document.createElement("div");
-          div.className = "msg";
-          div.innerHTML = `<strong>${item.sender}:</strong> ${item.text}`;
+          div.className = item.sender === meNow ? "chat-bubble mine" : "chat-bubble";
+          const authorSpan = document.createElement("span");
+          authorSpan.className = "chat-author";
+          authorSpan.textContent = `${item.sender}:`;
+          div.appendChild(authorSpan);
+          div.appendChild(document.createTextNode(` ${item.text}`));
           chatBoxEl.appendChild(div);
         });
         chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
@@ -378,7 +547,7 @@
     }
 
     function sendReaction(label, blush = false) {
-      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const room = getSanitizedRoom();
       const me = whoAmIEl.value;
       const partner = getPartnerName();
       set(ref(db, `rooms/${room}/reactions/${partner}`), {
@@ -386,13 +555,13 @@
         blush,
         ts: Date.now()
       });
-      if (blush) triggerBlush();
+      animateStage(blush);
     }
 
     function sendMessage() {
       const text = chatInputEl.value.trim();
       if (!text) return;
-      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const room = getSanitizedRoom();
       push(ref(db, `rooms/${room}/chat`), {
         sender: whoAmIEl.value,
         text,
@@ -403,8 +572,9 @@
 
     connectBtn.addEventListener("click", connectRoom);
     whoAmIEl.addEventListener("change", connectRoom);
+
     updateStateBtn.addEventListener("click", () => {
-      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const room = getSanitizedRoom();
       set(ref(db, `rooms/${room}/users/${whoAmIEl.value}`), {
         mood: myMoodEl.value,
         activity: myActivityEl.value,
