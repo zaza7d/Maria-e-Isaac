@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maria &amp; Isaac — Nosso Cantinho</title>
+  <title>Maria &amp; Isaac — Sala Ao Vivo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-1: #140d1d;
-      --bg-2: #261638;
-      --card: rgba(255, 245, 250, 0.06);
-      --card-inner: rgba(255, 255, 255, 0.045);
-      --border: rgba(255, 194, 218, 0.16);
-      --text: #fff7fa;
-      --muted: #dfc8d8;
-      --rose: #ff6b9d;
-      --rose-soft: rgba(255, 107, 157, 0.18);
-      --lavender: #c9a6ff;
+      --bg: #fdf4f8;
+      --surface: #ffffff;
+      --surface-soft: #fff8fb;
+      --border: #f2d5e2;
+      --text: #2c1b29;
+      --muted: #7d5d73;
+      --pink: #f0428a;
+      --pink-dark: #d62d73;
+      --pink-soft: #ffe3ef;
+      --lilac-soft: #f3e8ff;
     }
 
     * {
@@ -31,75 +31,71 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 15% 10%, rgba(255, 107, 157, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(186, 138, 255, 0.15), transparent 45%),
-        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+        radial-gradient(circle at 12% 8%, rgba(240, 66, 138, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(168, 120, 255, 0.14), transparent 42%),
+        var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 18px 14px 32px;
+      padding: 16px 12px 32px;
     }
 
     .app {
       width: 100%;
-      max-width: 500px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .header {
-      text-align: center;
-      padding: 6px 10px;
-    }
-
-    .header h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffd1e3, #e6c9ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #7ef2b6;
-      box-shadow: 0 0 8px rgba(126, 242, 182, 0.8);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .card-title {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: #ffe3ee;
-      letter-spacing: 0.01em;
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(214, 45, 115, 0.06);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.live .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .badge.room {
+      background: var(--lilac-soft);
+      border-color: #decbff;
+      color: #5b2d91;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(44, 27, 41, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .row {
@@ -109,249 +105,426 @@
       align-items: center;
     }
 
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .role-btn {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(240, 66, 138, 0.28);
+    }
+
     input, select, button {
-      border-radius: 13px;
-      font-size: 0.9rem;
+      border-radius: 14px;
+      font-size: 0.88rem;
       outline: none;
-      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     input, select {
-      background: rgba(16, 9, 24, 0.55);
-      border: 1px solid rgba(255, 214, 232, 0.16);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
       color: var(--text);
       padding: 10px 12px;
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
+      font-weight: 500;
     }
 
-    input:focus, select:focus {
-      border-color: rgba(255, 138, 178, 0.55);
-      box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.14);
-    }
-
-    button {
-      padding: 10px 14px;
-      font-weight: 600;
-      border: 1px solid rgba(255, 182, 208, 0.35);
-      background: linear-gradient(135deg, #ff6b9d, #e45389);
+    button.primary {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
       color: #fff;
+      border: none;
+      padding: 10px 14px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(255, 107, 157, 0.28);
+      box-shadow: 0 6px 16px rgba(240, 66, 138, 0.25);
     }
 
-    button:active {
+    button.primary:active, .chip:active, .role-btn:active {
       transform: scale(0.97);
     }
 
-    button.soft {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 214, 232, 0.16);
-      color: #ffeaf2;
-      box-shadow: none;
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    button.soft:hover {
-      background: rgba(255, 107, 157, 0.16);
-      border-color: rgba(255, 145, 184, 0.35);
-    }
-
-    .stage {
+    .mood-chips {
       display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 14px;
-      border-radius: 18px;
-      background: var(--card-inner);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      position: relative;
-      transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
-    .stage.blush-glow {
-      border-color: rgba(255, 118, 165, 0.65);
-      box-shadow: 0 0 28px rgba(255, 107, 157, 0.35);
-    }
-
-    .stage.pulse {
-      transform: scale(1.015);
-    }
-
-    .avatar-box {
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
-      background: linear-gradient(160deg, rgba(255, 224, 236, 0.16), rgba(196, 153, 255, 0.14));
-      border: 1.5px solid rgba(255, 214, 232, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
-      overflow: hidden;
+      transition: all 0.16s ease;
     }
 
-    .avatar-box svg {
-      width: 92px;
-      height: 92px;
+    .chip.active {
+      background: var(--pink-soft);
+      border-color: var(--pink);
+      color: var(--pink-dark);
     }
 
-    .info-col {
+    .bubble-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      min-width: 0;
+      gap: 4px;
     }
 
-    .info-line {
-      font-size: 0.9rem;
+    .bubble-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bubble-text {
+      font-size: 0.92rem;
+      font-weight: 600;
       color: var(--text);
       line-height: 1.35;
     }
 
-    .info-line span {
-      color: var(--muted);
-      font-weight: 500;
+    .stage-area {
+      display: grid;
+      grid-template-columns: 1fr 56px;
+      gap: 10px;
+      align-items: center;
+      background: linear-gradient(180deg, #fff9fc 0%, #fcebf4 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 10px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .reaction-badge {
-      margin-top: 2px;
-      font-size: 0.8rem;
-      color: #ffb8d0;
-      min-height: 18px;
-      font-weight: 500;
+    .characters-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      min-height: 210px;
+      position: relative;
     }
 
-    .chat-list {
-      max-height: 190px;
-      overflow-y: auto;
+    .char-slot {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding-right: 2px;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
     }
 
-    .chat-bubble {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 14px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      line-height: 1.35;
-      word-break: break-word;
+    .char-slot:hover {
+      transform: translateY(-2px);
     }
 
-    .chat-bubble.mine {
-      background: rgba(255, 107, 157, 0.14);
-      border-color: rgba(255, 138, 178, 0.24);
+    .char-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
-    .chat-author {
-      font-weight: 700;
-      color: #ff9ec0;
-      margin-right: 4px;
+    .char-svg {
+      width: 112px;
+      height: 175px;
     }
 
-    .chat-bubble.mine .chat-author {
-      color: #ffd3e3;
-    }
-
-    .blush-layer {
+    .blush-cheeks {
       opacity: 0;
       transition: opacity 0.25s ease;
     }
 
-    .stage.blush-glow .blush-layer {
+    .stage-area.blushed .blush-cheeks {
       opacity: 1;
+    }
+
+    .blush-meter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .meter-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--pink-dark);
+      text-align: center;
+    }
+
+    .meter-track {
+      width: 18px;
+      height: 132px;
+      border-radius: 999px;
+      background: #f8dce9;
+      border: 1.5px solid #ebb7cf;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 2px;
+    }
+
+    .meter-fill {
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff85b3, #e62e7a);
+      transition: height 0.3s ease;
+    }
+
+    .meter-pct {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .reaction-line {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--pink-dark);
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .chat-list {
+      max-height: 175px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-msg {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+
+    .chat-msg strong {
+      color: var(--pink-dark);
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <h1>Maria &amp; Isaac</h1>
-      <div class="status-pill">
+    <div class="top-bar">
+      <div class="badge live">
         <span class="dot"></span>
-        <span id="connStatus">Conectando...</span>
+        <span id="activeRoleBadge">Sou a Maria</span>
+      </div>
+      <div class="badge room" id="roomBadge">Sala CASAL26</div>
+      <button class="chip" id="resetBtn" type="button">Limpar</button>
+    </div>
+
+    <div class="card">
+      <div class="role-tabs">
+        <button class="role-btn" id="pickIsaacBtn" type="button">🧡 Sou o Isaac</button>
+        <button class="role-btn active" id="pickMariaBtn" type="button">🖤 Sou a Maria</button>
+      </div>
+      <div class="row">
+        <input id="roomInput" type="text" value="CASAL26" placeholder="Código da sala" />
+        <button class="primary" id="enterRoomBtn" type="button">Entrar na sala</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="row">
-        <select id="whoAmI">
-          <option value="Isaac">Eu sou o Isaac</option>
-          <option value="Maria">Eu sou a Maria</option>
-        </select>
-        <input id="roomCode" type="text" value="nosso-cantinho" placeholder="Código da sala" />
-        <button id="connectBtn">Entrar</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title" id="partnerTitle">Vendo: Maria</div>
-      <div class="stage" id="partnerStage">
-        <div class="avatar-box" id="partnerAvatar" title="Toque para mandar carinho">
-          <svg id="characterSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <g id="backHairGroup"></g>
-            <rect x="52" y="76" width="16" height="14" rx="7" fill="#f3c6a5" />
-            <ellipse cx="60" cy="60" rx="25" ry="27" fill="#ffd8bc" />
-            <g class="blush-layer">
-              <ellipse cx="43" cy="67" rx="6.5" ry="3.8" fill="#ff6b9d" opacity="0.75" />
-              <ellipse cx="77" cy="67" rx="6.5" ry="3.8" fill="#ff6b9d" opacity="0.75" />
-            </g>
-            <g id="eyesGroup">
-              <circle cx="50" cy="60" r="3.6" fill="#2d1b2e" />
-              <circle cx="70" cy="60" r="3.6" fill="#2d1b2e" />
-              <circle cx="51.2" cy="58.7" r="1.2" fill="#ffffff" />
-              <circle cx="71.2" cy="58.7" r="1.2" fill="#ffffff" />
-            </g>
-            <path id="mouthPath" d="M 54 71 Q 60 76 66 71" fill="none" stroke="#6b2d42" stroke-width="2.4" stroke-linecap="round" />
-            <g id="frontHairGroup"></g>
-          </svg>
-        </div>
-
-        <div class="info-col">
-          <div class="info-line"><span>Humor:</span> <strong id="partnerMood">Feliz 😄</strong></div>
-          <div class="info-line"><span>Atividade:</span> <strong id="partnerActivity">Conversando 💬</strong></div>
-          <div class="reaction-badge" id="partnerReaction"></div>
-        </div>
+      <div class="section-label">Humor &amp; Atividade (Sincroniza ao vivo)</div>
+      <div class="mood-chips" id="moodChips">
+        <button class="chip" data-mood="Feliz 😄" type="button">😄 Feliz</button>
+        <button class="chip active" data-mood="Raiva / Emburrada 😠" type="button">😠 Raiva / Emburrada</button>
+        <button class="chip" data-mood="Triste 😢" type="button">😢 Triste</button>
+        <button class="chip" data-mood="Apaixonado(a) 🥰" type="button">🥰 Apaixonado(a)</button>
       </div>
 
       <div class="row">
-        <button id="pokeBtn">Toque</button>
-        <button id="kissBtn" class="soft">Beijo</button>
-        <button id="blushBtn" class="soft">Deixar com vergonha</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Meu estado atual</div>
-      <div class="row">
-        <select id="myMood">
-          <option value="Feliz 😄">Feliz 😄</option>
-          <option value="Apaixonado(a) 🥰">Apaixonado(a) 🥰</option>
-          <option value="Triste 😢">Triste 😢</option>
-          <option value="Bravo 😠">Bravo 😠</option>
-          <option value="Com sono 😴">Com sono 😴</option>
-        </select>
-        <select id="myActivity">
+        <select id="activitySelect">
+          <option value="Assistindo TikTok 📱" selected>Assistindo TikTok 📱</option>
           <option value="Conversando 💬">Conversando 💬</option>
-          <option value="Assistindo TikTok 📱">Assistindo TikTok 📱</option>
           <option value="Jogando 🎮">Jogando 🎮</option>
           <option value="Dormindo 💤">Dormindo 💤</option>
           <option value="Estudando 📚">Estudando 📚</option>
           <option value="Ouvindo música 🎧">Ouvindo música 🎧</option>
         </select>
-        <button id="updateStateBtn">Atualizar</button>
+        <button class="primary" id="saveStateBtn" type="button">Atualizar</button>
+      </div>
+
+      <div class="bubble-box">
+        <div class="bubble-meta">
+          <span id="statusSummary">Humor: Raiva / Emburrada 😠 • Assistindo TikTok 📱</span>
+          <span>Firebase RTDB</span>
+        </div>
+        <div class="bubble-text" id="moodQuote">Hmpf... tô meio emburrada agora, mas tô de olho aqui! 👀</div>
+      </div>
+
+      <div class="mood-chips">
+        <button class="chip" id="touchFaceBtn" type="button">💗 Toque no rosto deles! (+5%)</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Chat ao vivo</div>
-      <div class="chat-list" id="chatBox"></div>
+      <div class="stage-area" id="stageArea">
+        <div class="characters-row">
+          <!-- ISAAC: cabelo cacheado alaranjado, camiseta preta, calça preta, tênis com detalhe claro -->
+          <div class="char-slot" id="isaacSlot" title="Tocar no Isaac">
+            <svg class="char-svg" viewBox="0 0 130 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sombra -->
+              <ellipse cx="65" cy="190" rx="34" ry="6" fill="#e6bfd2" opacity="0.65" />
+              <!-- Pernas e tênis -->
+              <rect x="46" y="132" width="14" height="46" rx="6" fill="#231f26" />
+              <rect x="70" y="132" width="14" height="46" rx="6" fill="#231f26" />
+              <rect x="42" y="174" width="22" height="12" rx="5" fill="#ffffff" stroke="#231f26" stroke-width="2" />
+              <rect x="44" y="181" width="18" height="4" rx="2" fill="#46c5b8" />
+              <rect x="66" y="174" width="22" height="12" rx="5" fill="#ffffff" stroke="#231f26" stroke-width="2" />
+              <rect x="68" y="181" width="18" height="4" rx="2" fill="#46c5b8" />
+              <!-- Corpo / camiseta preta -->
+              <rect x="42" y="88" width="46" height="48" rx="14" fill="#1e1b22" />
+              <!-- Braços -->
+              <rect x="30" y="92" width="11" height="38" rx="5.5" fill="#1e1b22" />
+              <rect x="89" y="92" width="11" height="38" rx="5.5" fill="#1e1b22" />
+              <circle cx="35.5" cy="132" r="5" fill="#ffd9be" />
+              <circle cx="94.5" cy="132" r="5" fill="#ffd9be" />
+              <!-- Pescoço e cabeça -->
+              <rect x="58" y="76" width="14" height="14" rx="6" fill="#f3c5a6" />
+              <ellipse cx="65" cy="58" rx="23" ry="24" fill="#ffd9be" />
+              <!-- Bochechas -->
+              <g class="blush-cheeks">
+                <ellipse cx="49" cy="64" rx="6" ry="3.5" fill="#ff6b9d" opacity="0.78" />
+                <ellipse cx="81" cy="64" rx="6" ry="3.5" fill="#ff6b9d" opacity="0.78" />
+              </g>
+              <!-- Olhos -->
+              <circle cx="56" cy="58" r="3.6" fill="#2e7d5b" />
+              <circle cx="74" cy="58" r="3.6" fill="#2e7d5b" />
+              <circle cx="57.2" cy="56.7" r="1.2" fill="#fff" />
+              <circle cx="75.2" cy="56.7" r="1.2" fill="#fff" />
+              <!-- Boca -->
+              <path id="isaacMouth" d="M 60 69 Q 65 73 70 69" fill="none" stroke="#592638" stroke-width="2.3" stroke-linecap="round" />
+              <!-- Cabelo cacheado alaranjado -->
+              <g fill="#f2851e">
+                <circle cx="44" cy="40" r="10" />
+                <circle cx="55" cy="33" r="11" />
+                <circle cx="68" cy="32" r="11" />
+                <circle cx="80" cy="37" r="10" />
+                <circle cx="87" cy="47" r="9.5" />
+                <circle cx="42" cy="51" r="8.5" />
+                <circle cx="61" cy="41" r="9" />
+                <circle cx="74" cy="42" r="9" />
+              </g>
+            </svg>
+            <span class="char-name">Isaac</span>
+          </div>
+
+          <!-- MARIA: cabelo preto longo com franja, roupa escura com detalhe rosa -->
+          <div class="char-slot" id="mariaSlot" title="Tocar na Maria">
+            <svg class="char-svg" viewBox="0 0 130 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sombra -->
+              <ellipse cx="65" cy="190" rx="34" ry="6" fill="#e6bfd2" opacity="0.65" />
+              <!-- Cabelo longo atrás -->
+              <path d="M 38 44 C 34 86, 35 128, 42 146 L 88 146 C 95 128, 96 86, 92 44 C 89 24, 41 24, 38 44 Z" fill="#17131e" />
+              <!-- Pernas e sapatinhos -->
+              <rect x="49" y="134" width="12" height="44" rx="5" fill="#231f26" />
+              <rect x="69" y="134" width="12" height="44" rx="5" fill="#231f26" />
+              <rect x="46" y="175" width="18" height="10" rx="5" fill="#17131e" />
+              <rect x="66" y="175" width="18" height="10" rx="5" fill="#17131e" />
+              <!-- Corpo / blusa escura com detalhe rosa -->
+              <rect x="44" y="88" width="42" height="48" rx="14" fill="#1c1822" />
+              <circle cx="74" cy="102" r="3.5" fill="#ff6b9d" />
+              <!-- Braços -->
+              <rect x="33" y="92" width="10" height="36" rx="5" fill="#1c1822" />
+              <rect x="87" y="92" width="10" height="36" rx="5" fill="#1c1822" />
+              <circle cx="38" cy="130" r="4.8" fill="#ffe0ca" />
+              <circle cx="92" cy="130" r="4.8" fill="#ffe0ca" />
+              <!-- Pescoço e cabeça -->
+              <rect x="58" y="76" width="14" height="14" rx="6" fill="#f5ccb0" />
+              <ellipse cx="65" cy="58" rx="22" ry="23" fill="#ffe0ca" />
+              <!-- Bochechas -->
+              <g class="blush-cheeks">
+                <ellipse cx="50" cy="64" rx="6" ry="3.5" fill="#ff6b9d" opacity="0.78" />
+                <ellipse cx="80" cy="64" rx="6" ry="3.5" fill="#ff6b9d" opacity="0.78" />
+              </g>
+              <!-- Olhos -->
+              <circle cx="56" cy="58" r="3.6" fill="#2d1717" />
+              <circle cx="74" cy="58" r="3.6" fill="#2d1717" />
+              <circle cx="57.2" cy="56.7" r="1.2" fill="#fff" />
+              <circle cx="75.2" cy="56.7" r="1.2" fill="#fff" />
+              <!-- Boca -->
+              <path id="mariaMouth" d="M 60 69 Q 65 73 70 69" fill="none" stroke="#592638" stroke-width="2.3" stroke-linecap="round" />
+              <!-- Franja preta -->
+              <path d="M 42 50 C 45 32, 85 32, 88 50 L 82 52 L 77 45 L 71 53 L 65 45 L 59 53 L 53 45 L 48 52 Z" fill="#17131e" />
+            </svg>
+            <span class="char-name">Maria</span>
+          </div>
+        </div>
+
+        <div class="blush-meter">
+          <div class="meter-label">VERGONHA</div>
+          <div class="meter-track">
+            <div class="meter-fill" id="blushBarFill"></div>
+          </div>
+          <div class="meter-pct" id="blushPercent">0%</div>
+        </div>
+      </div>
+
+      <div class="reaction-line" id="reactionText"></div>
+
+      <div class="mood-chips">
+        <button class="chip" id="complimentBtn" type="button">💗 Elogio</button>
+        <button class="chip" id="kissActionBtn" type="button">😘 Beijo</button>
+        <button class="chip" id="teaseBtn" type="button">😜 Provocar</button>
+        <button class="chip" id="blushActionBtn" type="button">😳 Vergonha</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Chat ao vivo</div>
+      <div class="chat-list" id="chatList"></div>
       <div class="row">
-        <input id="chatInput" type="text" placeholder="Escreva uma mensagem..." />
-        <button id="sendChatBtn">Enviar</button>
+        <input id="chatInput" type="text" placeholder="Envie mensagem e veja ao vivo..." />
+        <button class="primary" id="sendChatBtn" type="button">Enviar ✉️</button>
       </div>
     </div>
   </div>
@@ -382,217 +555,226 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const whoAmIEl = document.getElementById("whoAmI");
-    const roomCodeEl = document.getElementById("roomCode");
-    const connectBtn = document.getElementById("connectBtn");
-    const connStatusEl = document.getElementById("connStatus");
-
-    const partnerTitleEl = document.getElementById("partnerTitle");
-    const partnerStageEl = document.getElementById("partnerStage");
-    const partnerAvatarEl = document.getElementById("partnerAvatar");
-    const backHairGroup = document.getElementById("backHairGroup");
-    const frontHairGroup = document.getElementById("frontHairGroup");
-    const eyesGroup = document.getElementById("eyesGroup");
-    const mouthPath = document.getElementById("mouthPath");
-    const partnerMoodEl = document.getElementById("partnerMood");
-    const partnerActivityEl = document.getElementById("partnerActivity");
-    const partnerReactionEl = document.getElementById("partnerReaction");
-
-    const myMoodEl = document.getElementById("myMood");
-    const myActivityEl = document.getElementById("myActivity");
-    const updateStateBtn = document.getElementById("updateStateBtn");
-
-    const pokeBtn = document.getElementById("pokeBtn");
-    const kissBtn = document.getElementById("kissBtn");
-    const blushBtn = document.getElementById("blushBtn");
-
-    const chatBoxEl = document.getElementById("chatBox");
-    const chatInputEl = document.getElementById("chatInput");
-    const sendChatBtn = document.getElementById("sendChatBtn");
-
-    let unsubPartner = null;
+    let currentRole = "Maria";
+    let currentMood = "Raiva / Emburrada 😠";
+    let blushLevel = 0;
+    let unsubState = null;
     let unsubReaction = null;
     let unsubChat = null;
 
-    function getPartnerName() {
-      return whoAmIEl.value === "Isaac" ? "Maria" : "Isaac";
+    const pickIsaacBtn = document.getElementById("pickIsaacBtn");
+    const pickMariaBtn = document.getElementById("pickMariaBtn");
+    const activeRoleBadge = document.getElementById("activeRoleBadge");
+    const roomBadge = document.getElementById("roomBadge");
+    const roomInput = document.getElementById("roomInput");
+    const enterRoomBtn = document.getElementById("enterRoomBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const moodChips = document.querySelectorAll("#moodChips .chip");
+    const activitySelect = document.getElementById("activitySelect");
+    const saveStateBtn = document.getElementById("saveStateBtn");
+    const statusSummary = document.getElementById("statusSummary");
+    const moodQuote = document.getElementById("moodQuote");
+
+    const stageArea = document.getElementById("stageArea");
+    const blushBarFill = document.getElementById("blushBarFill");
+    const blushPercent = document.getElementById("blushPercent");
+    const reactionText = document.getElementById("reactionText");
+    const isaacMouth = document.getElementById("isaacMouth");
+    const mariaMouth = document.getElementById("mariaMouth");
+
+    const touchFaceBtn = document.getElementById("touchFaceBtn");
+    const complimentBtn = document.getElementById("complimentBtn");
+    const kissActionBtn = document.getElementById("kissActionBtn");
+    const teaseBtn = document.getElementById("teaseBtn");
+    const blushActionBtn = document.getElementById("blushActionBtn");
+    const isaacSlot = document.getElementById("isaacSlot");
+    const mariaSlot = document.getElementById("mariaSlot");
+
+    const chatList = document.getElementById("chatList");
+    const chatInput = document.getElementById("chatInput");
+    const sendChatBtn = document.getElementById("sendChatBtn");
+
+    function getRoomKey() {
+      const raw = (roomInput.value || "CASAL26").trim();
+      roomBadge.textContent = `Sala ${raw}`;
+      return raw.toLowerCase().replace(/[^a-z0-9-_]/g, "-");
     }
 
-    function renderCharacter(partnerName) {
-      partnerTitleEl.textContent = `Vendo: ${partnerName}`;
+    function getPartner() {
+      return currentRole === "Maria" ? "Isaac" : "Maria";
+    }
 
-      if (partnerName === "Maria") {
-        backHairGroup.innerHTML = `
-          <path d="M 33 52 C 30 78, 32 98, 42 106 L 78 106 C 88 98, 90 78, 87 52 C 85 30, 35 30, 33 52 Z" fill="#18131f" />
-          <path d="M 40 46 C 38 70, 40 88, 46 98" fill="none" stroke="#372947" stroke-width="2" stroke-linecap="round" opacity="0.65" />
-        `;
-        frontHairGroup.innerHTML = `
-          <path d="M 34 52 C 38 33, 82 33, 86 52 C 79 44, 68 44, 61 52 C 54 44, 42 44, 34 52 Z" fill="#18131f" />
-        `;
-        eyesGroup.innerHTML = `
-          <circle cx="50" cy="60" r="3.8" fill="#3a1c14" />
-          <circle cx="70" cy="60" r="3.8" fill="#3a1c14" />
-          <circle cx="51.3" cy="58.6" r="1.3" fill="#ffffff" />
-          <circle cx="71.3" cy="58.6" r="1.3" fill="#ffffff" />
-          <path d="M 45 58 L 42 56 M 75 58 L 78 56" stroke="#18131f" stroke-width="1.8" stroke-linecap="round" />
-        `;
-      } else {
-        backHairGroup.innerHTML = "";
-        frontHairGroup.innerHTML = `
-          <circle cx="40" cy="42" r="9.5" fill="#e87d24" />
-          <circle cx="52" cy="36" r="10.5" fill="#f38c2e" />
-          <circle cx="66" cy="36" r="10.5" fill="#e87d24" />
-          <circle cx="80" cy="42" r="9.5" fill="#f38c2e" />
-          <circle cx="35" cy="51" r="8" fill="#de731d" />
-          <circle cx="85" cy="51" r="8" fill="#de731d" />
-          <path d="M 43 45 Q 50 51 56 45 Q 64 52 72 45" fill="none" stroke="#ffb366" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-        `;
-        eyesGroup.innerHTML = `
-          <circle cx="50" cy="60" r="3.8" fill="#2d7a4f" />
-          <circle cx="70" cy="60" r="3.8" fill="#2d7a4f" />
-          <circle cx="51.3" cy="58.6" r="1.3" fill="#ffffff" />
-          <circle cx="71.3" cy="58.6" r="1.3" fill="#ffffff" />
-        `;
+    function setRole(role) {
+      currentRole = role;
+      pickIsaacBtn.classList.toggle("active", role === "Isaac");
+      pickMariaBtn.classList.toggle("active", role === "Maria");
+      activeRoleBadge.textContent = role === "Maria" ? "Sou a Maria" : "Sou o Isaac";
+      subscribeRoom();
+    }
+
+    function quoteForMood(mood) {
+      const m = mood.toLowerCase();
+      if (m.includes("raiva") || m.includes("emburrada")) {
+        return "Hmpf... tô meio emburrada agora, mas tô de olho aqui! 👀";
       }
-    }
-
-    function applyMoodExpression(moodText = "") {
-      const m = moodText.toLowerCase();
       if (m.includes("triste")) {
-        mouthPath.setAttribute("d", "M 54 75 Q 60 69 66 75");
-      } else if (m.includes("bravo")) {
-        mouthPath.setAttribute("d", "M 54 73 L 66 73");
-      } else if (m.includes("apaixonado")) {
-        mouthPath.setAttribute("d", "M 53 70 Q 60 79 67 70 Z");
+        return "Tô meio tristinha hoje... manda um carinho aí 🥺";
+      }
+      if (m.includes("apaixonado")) {
+        return "Só pensando em você por aqui... 🥰";
+      }
+      return "Tudo ótimo por aqui, bora conversar! 😄";
+    }
+
+    function setMouthByMood(mood) {
+      const m = mood.toLowerCase();
+      const d = m.includes("triste")
+        ? "M 60 72 Q 65 67 70 72"
+        : m.includes("raiva") || m.includes("emburrada")
+        ? "M 60 71 L 70 71"
+        : "M 60 69 Q 65 74 70 69";
+      isaacMouth.setAttribute("d", d);
+      mariaMouth.setAttribute("d", d);
+    }
+
+    function updateBlushUI(val) {
+      blushLevel = Math.max(0, Math.min(100, Number(val) || 0));
+      blushBarFill.style.height = `${blushLevel}%`;
+      blushPercent.textContent = `${blushLevel}%`;
+      if (blushLevel > 0) {
+        stageArea.classList.add("blushed");
       } else {
-        mouthPath.setAttribute("d", "M 54 71 Q 60 76 66 71");
+        stageArea.classList.remove("blushed");
       }
     }
 
-    function animateStage(blush = false) {
-      partnerStageEl.classList.add("pulse");
-      if (blush) partnerStageEl.classList.add("blush-glow");
+    function publishMyState() {
+      const room = getRoomKey();
+      const activity = activitySelect.value;
+      set(ref(db, `rooms/${room}/presence/${currentRole}`), {
+        mood: currentMood,
+        activity,
+        updatedAt: Date.now()
+      });
+    }
+
+    function sendInteraction(label, addBlush = 5) {
+      const room = getRoomKey();
+      const partner = getPartner();
+      const nextBlush = Math.min(100, blushLevel + addBlush);
+      updateBlushUI(nextBlush);
+
+      set(ref(db, `rooms/${room}/blush`), nextBlush);
+      set(ref(db, `rooms/${room}/lastReaction`), {
+        text: `${currentRole} enviou ${label} para ${partner}!`,
+        ts: Date.now()
+      });
+
+      stageArea.classList.add("blushed");
       setTimeout(() => {
-        partnerStageEl.classList.remove("pulse");
-      }, 280);
-      if (blush) {
-        setTimeout(() => {
-          partnerStageEl.classList.remove("blush-glow");
-        }, 2400);
-      }
+        if (blushLevel === 0) stageArea.classList.remove("blushed");
+      }, 2200);
     }
 
-    function getSanitizedRoom() {
-      return (roomCodeEl.value || "nosso-cantinho")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9-_]/g, "-");
-    }
+    function subscribeRoom() {
+      const room = getRoomKey();
+      const partner = getPartner();
 
-    function connectRoom() {
-      const room = getSanitizedRoom();
-      const me = whoAmIEl.value;
-      const partner = getPartnerName();
-
-      renderCharacter(partner);
-      connStatusEl.textContent = `Sala: ${room} • ${me}`;
-
-      if (unsubPartner) unsubPartner();
+      if (unsubState) unsubState();
       if (unsubReaction) unsubReaction();
       if (unsubChat) unsubChat();
 
-      set(ref(db, `rooms/${room}/users/${me}`), {
-        mood: myMoodEl.value,
-        activity: myActivityEl.value,
-        updatedAt: Date.now()
-      });
+      publishMyState();
 
-      unsubPartner = onValue(ref(db, `rooms/${room}/users/${partner}`), (snap) => {
+      unsubState = onValue(ref(db, `rooms/${room}/presence/${partner}`), (snap) => {
         const data = snap.val();
         if (data) {
-          const mood = data.mood || "Feliz 😄";
-          partnerMoodEl.textContent = mood;
-          partnerActivityEl.textContent = data.activity || "Conversando 💬";
-          applyMoodExpression(mood);
+          const mood = data.mood || currentMood;
+          const act = data.activity || activitySelect.value;
+          statusSummary.textContent = `${partner}: ${mood} • ${act}`;
+          moodQuote.textContent = quoteForMood(mood);
+          setMouthByMood(mood);
         } else {
-          partnerMoodEl.textContent = "Aguardando...";
-          partnerActivityEl.textContent = "Offline";
-          applyMoodExpression("");
+          statusSummary.textContent = `${partner}: aguardando na sala...`;
         }
       });
 
-      unsubReaction = onValue(ref(db, `rooms/${room}/reactions/${partner}`), (snap) => {
+      unsubState = onValue(ref(db, `rooms/${room}/blush`), (snap) => {
+        if (snap.exists()) updateBlushUI(snap.val());
+      });
+
+      unsubReaction = onValue(ref(db, `rooms/${room}/lastReaction`), (snap) => {
         const rx = snap.val();
-        if (!rx) return;
-        partnerReactionEl.textContent = rx.text || "";
-        animateStage(Boolean(rx.blush));
+        if (rx && rx.text) reactionText.textContent = rx.text;
       });
 
       unsubChat = onValue(query(ref(db, `rooms/${room}/chat`), limitToLast(35)), (snap) => {
-        const meNow = whoAmIEl.value;
-        chatBoxEl.innerHTML = "";
+        chatList.innerHTML = "";
         snap.forEach((child) => {
           const item = child.val();
           const div = document.createElement("div");
-          div.className = item.sender === meNow ? "chat-bubble mine" : "chat-bubble";
-          const authorSpan = document.createElement("span");
-          authorSpan.className = "chat-author";
-          authorSpan.textContent = `${item.sender}:`;
-          div.appendChild(authorSpan);
+          div.className = "chat-msg";
+          const strong = document.createElement("strong");
+          strong.textContent = `${item.sender}:`;
+          div.appendChild(strong);
           div.appendChild(document.createTextNode(` ${item.text}`));
-          chatBoxEl.appendChild(div);
+          chatList.appendChild(div);
         });
-        chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
+        chatList.scrollTop = chatList.scrollHeight;
       });
     }
 
-    function sendReaction(label, blush = false) {
-      const room = getSanitizedRoom();
-      const me = whoAmIEl.value;
-      const partner = getPartnerName();
-      set(ref(db, `rooms/${room}/reactions/${partner}`), {
-        text: `${me} enviou ${label} para ${partner}!`,
-        blush,
-        ts: Date.now()
-      });
-      animateStage(blush);
-    }
+    pickIsaacBtn.addEventListener("click", () => setRole("Isaac"));
+    pickMariaBtn.addEventListener("click", () => setRole("Maria"));
+    enterRoomBtn.addEventListener("click", subscribeRoom);
 
-    function sendMessage() {
-      const text = chatInputEl.value.trim();
-      if (!text) return;
-      const room = getSanitizedRoom();
+    moodChips.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        moodChips.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMood = btn.dataset.mood;
+        moodQuote.textContent = quoteForMood(currentMood);
+        setMouthByMood(currentMood);
+        publishMyState();
+      });
+    });
+
+    saveStateBtn.addEventListener("click", publishMyState);
+
+    touchFaceBtn.addEventListener("click", () => sendInteraction("um toque no rosto", 5));
+    isaacSlot.addEventListener("click", () => sendInteraction("um toque no rosto", 5));
+    mariaSlot.addEventListener("click", () => sendInteraction("um toque no rosto", 5));
+    complimentBtn.addEventListener("click", () => sendInteraction("um elogio", 10));
+    kissActionBtn.addEventListener("click", () => sendInteraction("um beijo", 15));
+    teaseBtn.addEventListener("click", () => sendInteraction("uma provocação", 8));
+    blushActionBtn.addEventListener("click", () => sendInteraction("vergonha", 10));
+
+    resetBtn.addEventListener("click", () => {
+      const room = getRoomKey();
+      updateBlushUI(0);
+      set(ref(db, `rooms/${room}/blush`), 0);
+      reactionText.textContent = "";
+    });
+
+    function sendMsg() {
+      const txt = chatInput.value.trim();
+      if (!txt) return;
+      const room = getRoomKey();
       push(ref(db, `rooms/${room}/chat`), {
-        sender: whoAmIEl.value,
-        text,
+        sender: currentRole,
+        text: txt,
         ts: Date.now()
       });
-      chatInputEl.value = "";
+      chatInput.value = "";
     }
 
-    connectBtn.addEventListener("click", connectRoom);
-    whoAmIEl.addEventListener("change", connectRoom);
-
-    updateStateBtn.addEventListener("click", () => {
-      const room = getSanitizedRoom();
-      set(ref(db, `rooms/${room}/users/${whoAmIEl.value}`), {
-        mood: myMoodEl.value,
-        activity: myActivityEl.value,
-        updatedAt: Date.now()
-      });
+    sendChatBtn.addEventListener("click", sendMsg);
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMsg();
     });
 
-    partnerAvatarEl.addEventListener("click", () => sendReaction("um toque 👉", true));
-    pokeBtn.addEventListener("click", () => sendReaction("um toque 👉", false));
-    kissBtn.addEventListener("click", () => sendReaction("um beijo 😘", true));
-    blushBtn.addEventListener("click", () => sendReaction("vergonha 😳", true));
-
-    sendChatBtn.addEventListener("click", sendMessage);
-    chatInputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-
-    connectRoom();
+    subscribeRoom();
   </script>
 </body>
 </html>
