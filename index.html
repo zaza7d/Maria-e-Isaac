@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maria & Isaac — Conexão ao Vivo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1025, #2d1b4e);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 { font-size: 1.3rem; text-align: center; }
+    .sub { font-size: 0.85rem; color: #d8c7f5; text-align: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    input, select {
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      flex: 1;
+      min-width: 120px;
+    }
+    button {
+      background: #ff5c8a;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: rgba(255, 255, 255, 0.16); }
+    .card {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stage {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stage.blush { box-shadow: 0 0 24px rgba(255, 92, 138, 0.75); }
+    .avatar-wrap {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #ffe8d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      border: 3px solid #fff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .hair {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 46%;
+    }
+    .hair.maria {
+      background: #141118;
+      height: 85%;
+      border-radius: 40px 40px 12px 12px;
+    }
+    .hair.isaac {
+      background: #e88d2a;
+      height: 48%;
+      border-radius: 50% 50% 25% 25%;
+    }
+    .face {
+      position: relative;
+      z-index: 2;
+      width: 52px;
+      height: 44px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .eyes { display: flex; gap: 14px; }
+    .eye {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .eye.maria { background: #4a2511; }
+    .eye.isaac { background: #2e8b57; }
+    .cheeks {
+      position: absolute;
+      top: 22px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .blush .cheeks { opacity: 1; }
+    .cheek {
+      width: 11px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff4d79;
+    }
+    .mouth {
+      width: 16px;
+      height: 8px;
+      border-bottom: 3px solid #3a1c1c;
+      border-radius: 0 0 12px 12px;
+    }
+    .chat-box {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .msg {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .msg strong { color: #ff9ebb; }
+    .toast {
+      font-size: 0.85rem;
+      color: #ffd6e4;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div>
+      <h1>Maria &amp; Isaac</h1>
+      <p class="sub" id="connStatus">Conectando ao Firebase...</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <select id="whoAmI">
+          <option value="Isaac">Eu sou o Isaac</option>
+          <option value="Maria">Eu sou a Maria</option>
+        </select>
+        <input id="roomCode" type="text" value="nosso-cantinho" placeholder="Código da sala" />
+        <button id="connectBtn">Entrar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong id="partnerTitle">Vendo: Maria</strong>
+      <div class="stage" id="partnerStage">
+        <div class="avatar-wrap" id="partnerAvatar" title="Toque no personagem">
+          <div class="hair maria" id="partnerHair"></div>
+          <div class="face">
+            <div class="eyes">
+              <div class="eye maria" id="eyeLeft"></div>
+              <div class="eye maria" id="eyeRight"></div>
+            </div>
+            <div class="cheeks">
+              <div class="cheek"></div>
+              <div class="cheek"></div>
+            </div>
+            <div class="mouth" id="partnerMouth"></div>
+          </div>
+        </div>
+        <div>
+          <p id="partnerMood">Humor: Feliz 😄</p>
+          <p id="partnerActivity">Atividade: Conversando 💬</p>
+          <p class="toast" id="partnerReaction"></p>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="pokeBtn">Toque</button>
+        <button id="kissBtn" class="secondary">Beijo</button>
+        <button id="blushBtn" class="secondary">Deixar com vergonha</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Meu estado atual</strong>
+      <div class="row">
+        <select id="myMood">
+          <option value="Feliz 😄">Feliz 😄</option>
+          <option value="Triste 😢">Triste 😢</option>
+          <option value="Bravo 😠">Bravo 😠</option>
+          <option value="Apaixonado(a) 🥰">Apaixonado(a) 🥰</option>
+          <option value="Com sono 😴">Com sono 😴</option>
+        </select>
+        <select id="myActivity">
+          <option value="Conversando 💬">Conversando 💬</option>
+          <option value="Assistindo TikTok 📱">Assistindo TikTok 📱</option>
+          <option value="Jogando 🎮">Jogando 🎮</option>
+          <option value="Dormindo 💤">Dormindo 💤</option>
+          <option value="Estudando 📚">Estudando 📚</option>
+          <option value="Ouvindo música 🎧">Ouvindo música 🎧</option>
+        </select>
+        <button id="updateStateBtn">Atualizar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Chat ao vivo</strong>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Escreva uma mensagem..." />
+        <button id="sendChatBtn">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onValue,
+      limitToLast,
+      query
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDmGE07aE2_GajTef3a-57d7iwBrwyhriI",
+      authDomain: "maria-e-isaac.firebaseapp.com",
+      databaseURL: "https://maria-e-isaac-default-rtdb.firebaseio.com",
+      projectId: "maria-e-isaac",
+      storageBucket: "maria-e-isaac.firebasestorage.app",
+      messagingSenderId: "877875447581",
+      appId: "1:877875447581:web:a5a201fba089f594b6c3f4",
+      measurementId: "G-7X3T56FKD3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const whoAmIEl = document.getElementById("whoAmI");
+    const roomCodeEl = document.getElementById("roomCode");
+    const connectBtn = document.getElementById("connectBtn");
+    const connStatusEl = document.getElementById("connStatus");
+
+    const partnerTitleEl = document.getElementById("partnerTitle");
+    const partnerStageEl = document.getElementById("partnerStage");
+    const partnerAvatarEl = document.getElementById("partnerAvatar");
+    const partnerHairEl = document.getElementById("partnerHair");
+    const eyeLeftEl = document.getElementById("eyeLeft");
+    const eyeRightEl = document.getElementById("eyeRight");
+    const partnerMoodEl = document.getElementById("partnerMood");
+    const partnerActivityEl = document.getElementById("partnerActivity");
+    const partnerReactionEl = document.getElementById("partnerReaction");
+
+    const myMoodEl = document.getElementById("myMood");
+    const myActivityEl = document.getElementById("myActivity");
+    const updateStateBtn = document.getElementById("updateStateBtn");
+
+    const pokeBtn = document.getElementById("pokeBtn");
+    const kissBtn = document.getElementById("kissBtn");
+    const blushBtn = document.getElementById("blushBtn");
+
+    const chatBoxEl = document.getElementById("chatBox");
+    const chatInputEl = document.getElementById("chatInput");
+    const sendChatBtn = document.getElementById("sendChatBtn");
+
+    let unsubPartner = null;
+    let unsubReaction = null;
+    let unsubChat = null;
+
+    function getPartnerName() {
+      return whoAmIEl.value === "Isaac" ? "Maria" : "Isaac";
+    }
+
+    function applyPartnerAppearance(partnerName) {
+      partnerTitleEl.textContent = `Vendo: ${partnerName}`;
+      if (partnerName === "Maria") {
+        partnerHairEl.className = "hair maria";
+        eyeLeftEl.className = "eye maria";
+        eyeRightEl.className = "eye maria";
+      } else {
+        partnerHairEl.className = "hair isaac";
+        eyeLeftEl.className = "eye isaac";
+        eyeRightEl.className = "eye isaac";
+      }
+    }
+
+    function triggerBlush() {
+      partnerStageEl.classList.add("blush");
+      setTimeout(() => partnerStageEl.classList.remove("blush"), 2200);
+    }
+
+    function connectRoom() {
+      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const me = whoAmIEl.value;
+      const partner = getPartnerName();
+
+      applyPartnerAppearance(partner);
+      connStatusEl.textContent = `Sala: ${room} • Conectado como ${me}`;
+
+      if (unsubPartner) unsubPartner();
+      if (unsubReaction) unsubReaction();
+      if (unsubChat) unsubChat();
+
+      const myStateRef = ref(db, `rooms/${room}/users/${me}`);
+      set(myStateRef, {
+        mood: myMoodEl.value,
+        activity: myActivityEl.value,
+        updatedAt: Date.now()
+      });
+
+      const partnerRef = ref(db, `rooms/${room}/users/${partner}`);
+      unsubPartner = onValue(partnerRef, (snap) => {
+        const data = snap.val();
+        if (data) {
+          partnerMoodEl.textContent = `Humor: ${data.mood || "Feliz 😄"}`;
+          partnerActivityEl.textContent = `Atividade: ${data.activity || "Conversando 💬"}`;
+        } else {
+          partnerMoodEl.textContent = "Humor: Aguardando...";
+          partnerActivityEl.textContent = "Atividade: Offline";
+        }
+      });
+
+      const reactionRef = ref(db, `rooms/${room}/reactions/${partner}`);
+      unsubReaction = onValue(reactionRef, (snap) => {
+        const rx = snap.val();
+        if (!rx) return;
+        partnerReactionEl.textContent = rx.text || "";
+        if (rx.blush) triggerBlush();
+      });
+
+      const chatRef = query(ref(db, `rooms/${room}/chat`), limitToLast(30));
+      unsubChat = onValue(chatRef, (snap) => {
+        chatBoxEl.innerHTML = "";
+        snap.forEach((child) => {
+          const item = child.val();
+          const div = document.createElement("div");
+          div.className = "msg";
+          div.innerHTML = `<strong>${item.sender}:</strong> ${item.text}`;
+          chatBoxEl.appendChild(div);
+        });
+        chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
+      });
+    }
+
+    function sendReaction(label, blush = false) {
+      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const me = whoAmIEl.value;
+      const partner = getPartnerName();
+      set(ref(db, `rooms/${room}/reactions/${partner}`), {
+        text: `${me} enviou ${label} para ${partner}!`,
+        blush,
+        ts: Date.now()
+      });
+      if (blush) triggerBlush();
+    }
+
+    function sendMessage() {
+      const text = chatInputEl.value.trim();
+      if (!text) return;
+      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      push(ref(db, `rooms/${room}/chat`), {
+        sender: whoAmIEl.value,
+        text,
+        ts: Date.now()
+      });
+      chatInputEl.value = "";
+    }
+
+    connectBtn.addEventListener("click", connectRoom);
+    whoAmIEl.addEventListener("change", connectRoom);
+    updateStateBtn.addEventListener("click", () => {
+      const room = (roomCodeEl.value || "nosso-cantinho").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      set(ref(db, `rooms/${room}/users/${whoAmIEl.value}`), {
+        mood: myMoodEl.value,
+        activity: myActivityEl.value,
+        updatedAt: Date.now()
+      });
+    });
+
+    partnerAvatarEl.addEventListener("click", () => sendReaction("um toque 👉", true));
+    pokeBtn.addEventListener("click", () => sendReaction("um toque 👉", false));
+    kissBtn.addEventListener("click", () => sendReaction("um beijo 😘", true));
+    blushBtn.addEventListener("click", () => sendReaction("vergonha 😳", true));
+
+    sendChatBtn.addEventListener("click", sendMessage);
+    chatInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    connectRoom();
+  </script>
+</body>
+</html>
