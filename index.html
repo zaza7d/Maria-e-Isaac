@@ -2,879 +2,334 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maria &amp; Isaac - Conexão Bidirecional em Tempo Real</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maria &amp; Isaac — Conexão ao Vivo</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 50%, #f3e8ff 100%);
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1025, #2d1b4e);
+      color: #fff;
       display: flex;
       justify-content: center;
-      align-items: center;
-      overflow-x: hidden;
+      padding: 16px;
     }
-
-    .phone-frame {
+    .app {
       width: 100%;
-      max-width: 450px;
-      height: 100dvh;
-      max-height: 920px;
-      background: linear-gradient(180deg, #fff6f9 0%, #f7faff 55%, #f5efff 100%);
-      position: relative;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
+      gap: 16px;
+    }
+    h1 { font-size: 1.35rem; text-align: center; }
+    .sub { font-size: 0.85rem; color: #d8c7f5; text-align: center; margin-top: 4px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    input, select {
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      flex: 1;
+      min-width: 120px;
+    }
+    button {
+      background: #ff5c8a;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.secondary { background: rgba(255, 255, 255, 0.16); }
+    .card {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stage-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .stage.blush { box-shadow: 0 0 24px rgba(255, 92, 138, 0.75); }
+    .stage.happy-glow { box-shadow: 0 0 24px rgba(255, 190, 92, 0.55); }
+    .avatar-wrap {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #ffe8d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      border: 3px solid #fff;
       overflow: hidden;
-      box-shadow: 0 25px 60px -15px rgba(190, 24, 93, 0.22);
+      cursor: pointer;
     }
-
-    @media (min-width: 480px) {
-      .phone-frame {
-        height: 96dvh;
-        border-radius: 36px;
-        border: 6px solid #ffffff;
-      }
-    }
-
-    @keyframes breathe {
-      0%, 100% { transform: translateY(0px) scaleY(1); }
-      50% { transform: translateY(-3px) scaleY(1.012); }
-    }
-
-    @keyframes hairSway {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(1.3deg); }
-    }
-
-    @keyframes hairSwayLeft {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(-1.5deg); }
-    }
-
-    @keyframes happyBounce {
-      0%, 100% { transform: translateY(0) scale(1); }
-      30% { transform: translateY(-13px) scale(1.03, 0.97); }
-      60% { transform: translateY(-4px) scale(0.99, 1.01); }
-    }
-
-    @keyframes fearShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px) rotate(-1deg); }
-      50% { transform: translateX(4px) rotate(1deg); }
-      75% { transform: translateX(-3px) rotate(-0.5deg); }
-    }
-
-    @keyframes angryPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: translateY(-1px) scale(1.03); }
-    }
-
-    @keyframes sadDroop {
-      0%, 100% { transform: translateY(4px) scaleY(0.985); }
-      50% { transform: translateY(6px) scaleY(0.98); }
-    }
-
-    @keyframes kissAnim {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.4) rotate(var(--rot, -10deg));
-      }
-      20% {
-        opacity: 1;
-        transform: translate(-50%, -55%) scale(1.15) rotate(var(--rot, -10deg));
-      }
-      75% {
-        opacity: 0.95;
-        transform: translate(-50%, -65%) scale(1) rotate(var(--rot, -10deg));
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -95%) scale(0.9) rotate(var(--rot, -10deg));
-      }
-    }
-
-    @keyframes particleFloat {
-      0% { transform: translateY(0) scale(0.7); opacity: 0; }
-      25% { opacity: 1; }
-      100% { transform: translateY(-55px) scale(1.2); opacity: 0; }
-    }
-
-    @keyframes steamRise {
-      0% { transform: translateY(0) scale(0.8); opacity: 0.85; }
-      100% { transform: translateY(-28px) scale(1.25); opacity: 0; }
-    }
-
-    .anim-breathe {
-      animation: breathe 3.4s ease-in-out infinite;
-      transform-origin: center bottom;
-    }
-
-    .anim-hair-back {
-      animation: hairSway 4.2s ease-in-out infinite;
-      transform-origin: 200px 110px;
-    }
-
-    .anim-hair-left {
-      animation: hairSwayLeft 3.8s ease-in-out infinite;
-      transform-origin: 145px 135px;
-    }
-
-    .anim-hair-right {
-      animation: hairSway 3.8s ease-in-out infinite;
-      transform-origin: 255px 135px;
-    }
-
-    .state-happy {
-      animation: happyBounce 0.65s ease-in-out 2;
-    }
-
-    .state-fear {
-      animation: fearShake 0.25s linear infinite;
-    }
-
-    .state-angry {
-      animation: angryPulse 0.6s ease-in-out infinite;
-    }
-
-    .state-sad {
-      animation: sadDroop 3s ease-in-out infinite;
-    }
-
-    .kiss-mark {
+    .hair {
       position: absolute;
-      pointer-events: none;
-      z-index: 35;
-      animation: kissAnim 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      filter: drop-shadow(0 2px 4px rgba(225, 29, 72, 0.35));
+      top: 0;
+      width: 100%;
+      height: 46%;
+      transition: all 0.2s ease;
     }
-
-    .floating-emoji {
+    .hair.maria {
+      background: #141118;
+      height: 86%;
+      border-radius: 40px 40px 12px 12px;
+    }
+    .hair.isaac {
+      background: #e88d2a;
+      height: 52%;
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: inset 0 -4px 0 rgba(255, 195, 110, 0.45);
+    }
+    .face {
+      position: relative;
+      z-index: 2;
+      width: 52px;
+      height: 44px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .eyes { display: flex; gap: 14px; }
+    .eye {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .eye.maria { background: #4a2511; }
+    .eye.isaac { background: #2e8b57; }
+    .cheeks {
       position: absolute;
-      pointer-events: none;
-      z-index: 30;
-      animation: particleFloat 1.8s ease-out forwards;
-      font-size: 1.35rem;
+      top: 22px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
-
-    .steam-puff {
-      animation: steamRise 1.6s ease-out infinite;
+    .blush .cheeks { opacity: 1; }
+    .cheek {
+      width: 11px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff4d79;
     }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .mouth {
+      width: 16px;
+      height: 8px;
+      border-bottom: 3px solid #3a1c1c;
+      border-radius: 0 0 12px 12px;
+      transition: all 0.2s ease;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .mouth.sad {
+      border-bottom: none;
+      border-top: 3px solid #3a1c1c;
+      border-radius: 12px 12px 0 0;
     }
-
-    .smooth-svg {
-      transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .mouth.angry {
+      border-bottom: none;
+      border-top: 3px solid #3a1c1c;
+      border-radius: 0;
     }
-
-    .blush-layer {
-      transition: opacity 0.35s ease;
+    .blush-box {
+      width: 54px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
     }
-
-    .char-slot {
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    .blush-title { font-size: 0.62rem; font-weight: 700; color: #ffb5cc; letter-spacing: 0.03em; }
+    .blush-bar {
+      width: 12px;
+      height: 78px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 2px;
     }
-
-    .char-active-ring {
-      filter: drop-shadow(0 6px 14px rgba(236, 72, 153, 0.24));
+    .blush-fill {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #ff85a8, #ff3b77);
+      border-radius: 999px;
+      transition: height 0.25s ease;
+    }
+    .blush-pct { font-size: 0.75rem; font-weight: 700; color: #fff; }
+    .chat-box {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .msg {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+    .msg strong { color: #ff9ebb; }
+    .msg .mood-tag {
+      font-size: 0.75rem;
+      color: #e9d8ff;
+      margin-left: 4px;
+    }
+    .toast {
+      font-size: 0.85rem;
+      color: #ffd6e4;
+      min-height: 18px;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
-
-  <div class="phone-frame" id="appContainer">
-    <!-- Decoração do Quarto -->
-    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      <div class="absolute top-12 left-4 w-24 h-30 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-50 border-4 border-white/80 shadow-inner opacity-75">
-        <div class="w-full h-1 bg-white/80 mt-14"></div>
-        <div class="h-full w-1 bg-white/80 mx-auto -mt-14"></div>
-        <div class="w-9 h-3.5 bg-white rounded-full absolute top-4 left-3 opacity-90"></div>
-        <div class="w-5 h-5 bg-white rounded-full absolute top-2.5 left-5 opacity-90"></div>
-      </div>
-
-      <div class="absolute top-14 right-14 flex flex-col items-end opacity-80">
-        <div class="flex gap-2 mb-1 items-end">
-          <div class="w-9 h-11 rounded-lg bg-purple-200 border-2 border-white flex flex-col items-center justify-center shadow-sm transform -rotate-3">
-            <span class="text-[8px] font-bold text-purple-700">BTS</span>
-            <span class="text-[10px]">💜</span>
-          </div>
-          <div class="w-8 h-10 rounded-lg bg-rose-200 border-2 border-white flex flex-col items-center justify-center shadow-sm transform rotate-3">
-            <span class="text-[7px] font-bold text-rose-700">JÃO</span>
-            <span class="text-[9px]">✨</span>
-          </div>
-        </div>
-        <div class="w-24 h-2 bg-amber-200/90 rounded-full shadow-sm"></div>
-      </div>
-
-      <div class="absolute bottom-48 left-1/2 -translate-x-1/2 w-80 h-20 rounded-[100%] bg-pink-200/50 border-4 border-white/70"></div>
+  <div class="app">
+    <div>
+      <h1>Maria &amp; Isaac</h1>
+      <p class="sub" id="connStatus">Conectando ao Firebase...</p>
     </div>
 
-    <!-- Cabeçalho com Sala Conectada, Credenciais Firebase e Limpar -->
-    <header class="relative z-20 flex items-center justify-between px-3 pt-2 pb-1 gap-1.5">
-      <div class="flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow-sm border border-pink-100 min-w-0">
-        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-        <span id="roleBadge" class="font-bold text-slate-700 text-xs truncate">Sou o Isaac</span>
-        <button type="button" id="openRoomModalBtn" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-600 transition shrink-0">
-          Sala <span id="headerRoomCode">CASAL26</span>
-        </button>
-      </div>
-
-      <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="calmBtn" title="Limpar beijos e zerar vergonha" class="px-2 h-8 rounded-full bg-white/90 backdrop-blur-md border border-pink-100 shadow-sm text-[11px] font-bold text-slate-600 hover:text-pink-600 active:scale-95 transition flex items-center gap-1">
-          <span>💋</span><span>Limpar</span>
-        </button>
-        <button type="button" id="soundToggleBtn" title="Ativar ou silenciar som" class="w-8 h-8 rounded-full bg-white/90 backdrop-blur-md border border-pink-100 shadow-sm flex items-center justify-center text-pink-500 active:scale-90 transition text-xs">
-          🔊
-        </button>
-      </div>
-    </header>
-
-    <!-- Seletor de Papel ("Sou o Isaac" / "Sou a Maria") + Seletor de Humor do Seu Personagem -->
-    <div class="relative z-20 px-3 pt-1 space-y-1.5">
-      <div class="flex items-center justify-center gap-2">
-        <button type="button" id="selectIsaacBtn" class="px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 bg-teal-500 text-white border-teal-600 shadow-sm">
-          <span>🦱</span> <span>Sou o Isaac</span>
-        </button>
-        <button type="button" id="selectMariaBtn" class="px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 bg-white/90 text-pink-600 border-pink-200 hover:bg-pink-50">
-          <span>🖤</span> <span>Sou a Maria</span>
-        </button>
-      </div>
-
-      <!-- Barra de Humor do Personagem Controlado Neste Celular -->
-      <div class="bg-white/92 backdrop-blur-md border border-pink-100 rounded-2xl px-2.5 py-1.5 shadow-xs">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-            Humor de <span id="activeMoodTargetName" class="text-teal-700">Isaac</span> (sincroniza ao vivo):
-          </span>
-          <span id="activeMoodLabel" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">
-            😊 Feliz / Normal
-          </span>
-        </div>
-        <div id="moodSelectorRow" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" data-mood="happy" class="mood-btn shrink-0 px-2 py-1 rounded-xl text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
-            😊 Feliz
-          </button>
-          <button type="button" data-mood="shy" class="mood-btn shrink-0 px-2 py-1 rounded-xl text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
-            😳 Corada/Vergonha
-          </button>
-          <button type="button" data-mood="angry" class="mood-btn shrink-0 px-2 py-1 rounded-xl text-[11px] font-bold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition">
-            😠 Raiva/Emburrada
-          </button>
-          <button type="button" data-mood="sad" class="mood-btn shrink-0 px-2 py-1 rounded-xl text-[11px] font-bold border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition">
-            😢 Triste
-          </button>
-          <button type="button" data-mood="fear" class="mood-btn shrink-0 px-2 py-1 rounded-xl text-[11px] font-bold border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition">
-            😨 Medo/Assustada
-          </button>
-          <button type="button" data-mood="fancam" class="mood-btn shrink-0 px-2 py-1 rounded-xl text-[11px] font-bold border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 transition">
-            🎶💜 Jão &amp; BTS
-          </button>
-        </div>
+    <div class="card">
+      <div class="row">
+        <select id="whoAmI">
+          <option value="Isaac">Eu sou o Isaac</option>
+          <option value="Maria">Eu sou a Maria</option>
+        </select>
+        <input id="roomCode" type="text" value="nosso-cantinho" placeholder="Código da sala" />
+        <button id="connectBtn">Entrar</button>
+        <button id="clearBlushBtn" class="secondary" title="Zerar vergonha">Limpar</button>
       </div>
     </div>
 
-    <!-- Palco Principal -->
-    <main class="relative z-10 flex-1 flex flex-col items-center justify-between px-2.5 pt-1 pb-1 min-h-0">
-
-      <!-- Balão de Fala Compartilhado -->
-      <div class="w-full max-w-[395px] z-20 mt-0.5">
-        <div id="speechBubble" class="relative bg-white/95 backdrop-blur-md border-2 border-pink-200 rounded-2xl px-3.5 py-2 shadow-md text-center transition-all duration-300">
-          <div class="flex items-center justify-center gap-1.5 mb-0.5 flex-wrap">
-            <span id="speakerTag" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.2 rounded-full bg-pink-100 text-pink-600">
-              Maria
-            </span>
-            <span id="replyMoodBadge" class="text-[10px] font-bold px-2 py-0.2 rounded-full bg-slate-100 text-slate-600">
-              Humor: 😊 Feliz
-            </span>
-            <span id="syncModeTag" class="text-[10px] font-semibold text-slate-400">
-              Firebase RTDB
-            </span>
+    <div class="card">
+      <strong id="partnerTitle">Vendo: Maria</strong>
+      <div class="stage-wrap">
+        <div class="stage" id="partnerStage">
+          <div class="avatar-wrap" id="partnerAvatar" title="Toque no personagem">
+            <div class="hair maria" id="partnerHair"></div>
+            <div class="face">
+              <div class="eyes">
+                <div class="eye maria" id="eyeLeft"></div>
+                <div class="eye maria" id="eyeRight"></div>
+              </div>
+              <div class="cheeks">
+                <div class="cheek"></div>
+                <div class="cheek"></div>
+              </div>
+              <div class="mouth" id="partnerMouth"></div>
+            </div>
           </div>
-          <p id="speechText" class="text-slate-700 text-[13px] font-semibold leading-snug">
-            Oieee! Eu sou a Maria~ 💕 Escolhe o meu humor ali em cima e manda mensagem pra ver como eu respondo!
-          </p>
-          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-pink-200 rotate-45"></div>
+          <div>
+            <p id="partnerMood">Humor: Feliz 😄</p>
+            <p id="partnerActivity">Atividade: Conversando 💬</p>
+            <p class="toast" id="partnerReaction"></p>
+          </div>
+        </div>
+
+        <div class="blush-box">
+          <span class="blush-title">VERGONHA</span>
+          <div class="blush-bar">
+            <div class="blush-fill" id="blushFill"></div>
+          </div>
+          <span class="blush-pct" id="blushPct">0%</span>
         </div>
       </div>
 
-      <!-- Cena Dupla: Isaac + Maria + Escala Lateral de Vergonha (0% a 100%) -->
-      <div class="relative flex-1 w-full flex items-center justify-center min-h-0 my-0.5" id="stageArea">
-
-        <!-- Camada de marcas de beijo e emojis -->
-        <div id="effectsLayer" class="absolute inset-0 pointer-events-none z-30 overflow-hidden"></div>
-
-        <!-- Dica de toque -->
-        <div id="tapHint" class="absolute top-1 left-2 bg-white/85 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10.5px] font-bold text-pink-500 border border-pink-100 shadow-sm pointer-events-none z-20">
-          💋 Toque no rosto deles! (+5%)
-        </div>
-
-        <!-- Contêiner dos Dois Personagens -->
-        <div class="relative h-full max-h-[395px] w-full pr-12 flex items-end justify-center gap-0.5">
-
-          <!-- PERSONAGEM 1: ISAAC -->
-          <div id="isaacSlot" class="char-slot relative h-full w-1/2 max-w-[185px] flex flex-col items-center justify-end">
-            <div class="flex items-center gap-1 mb-0.5 z-10 bg-white/90 px-2 py-0.5 rounded-full border border-teal-100 shadow-xs">
-              <span class="text-[10px] font-extrabold text-teal-700">Isaac</span>
-              <span id="isaacMoodPill" class="text-[10px]">😊</span>
-            </div>
-            <svg id="isaacSvg" viewBox="0 0 320 480" class="w-full h-[94%] overflow-visible drop-shadow-md">
-              <defs>
-                <linearGradient id="isaacSkin" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fff4ee" />
-                  <stop offset="100%" stop-color="#f9dfd3" />
-                </linearGradient>
-                <linearGradient id="isaacSkinShadow" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f3c8b7" />
-                  <stop offset="100%" stop-color="#eab49f" />
-                </linearGradient>
-                <linearGradient id="isaacCurlGold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fde047" />
-                  <stop offset="55%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#d97706" />
-                </linearGradient>
-                <linearGradient id="isaacCloth" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#2c2e36" />
-                  <stop offset="70%" stop-color="#1b1d24" />
-                  <stop offset="100%" stop-color="#111217" />
-                </linearGradient>
-                <linearGradient id="isaacEyeGreen" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#115e59" />
-                  <stop offset="55%" stop-color="#0d9488" />
-                  <stop offset="100%" stop-color="#2dd4bf" />
-                </linearGradient>
-                <radialGradient id="isaacBlush" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#fb7185" stop-opacity="0.88" />
-                  <stop offset="65%" stop-color="#fda4af" stop-opacity="0.45" />
-                  <stop offset="100%" stop-color="#fda4af" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-
-              <ellipse cx="160" cy="458" rx="64" ry="9" fill="rgba(15, 118, 110, 0.16)" />
-
-              <g id="isaacBodyGroup" class="anim-breathe">
-                <g id="isaacLegsGroup">
-                  <path d="M126,288 L121,402 C121,407 149,407 150,402 L157,298 Z" fill="url(#isaacCloth)" />
-                  <line x1="138" y1="292" x2="136" y2="404" stroke="#262933" stroke-width="2" />
-                  <path d="M114,402 L152,402 C156,412 156,426 150,432 L112,432 C106,426 108,410 114,402 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-                  <path d="M114,414 L152,414 L151,421 L113,421 Z" fill="#14b8a6" />
-                  <rect x="110" y="429" width="43" height="6" rx="3" fill="#e2e8f0" />
-
-                  <path d="M194,288 L199,402 C199,407 171,407 170,402 L163,298 Z" fill="url(#isaacCloth)" />
-                  <line x1="182" y1="292" x2="184" y2="404" stroke="#262933" stroke-width="2" />
-                  <path d="M168,402 L206,402 C212,410 214,426 208,432 L170,432 C164,426 164,412 168,402 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-                  <path d="M168,414 L206,414 L207,421 L169,421 Z" fill="#14b8a6" />
-                  <rect x="167" y="429" width="43" height="6" rx="3" fill="#e2e8f0" />
-                </g>
-
-                <path d="M124,196 C120,225 119,268 121,296 C142,302 178,302 199,296 C201,268 200,225 196,196 C180,188 140,188 124,196 Z" fill="url(#isaacCloth)" />
-                <path d="M144,192 Q160,204 176,192" stroke="#363945" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                <rect x="150" y="172" width="20" height="24" rx="8" fill="url(#isaacSkinShadow)" />
-
-                <g id="isaacArmsNormal" class="smooth-svg">
-                  <path d="M125,199 C106,216 99,250 103,282 C105,287 118,286 119,280 C118,254 122,228 130,213 Z" fill="url(#isaacCloth)" />
-                  <circle cx="111" cy="290" r="8" fill="url(#isaacSkin)" />
-
-                  <path d="M195,199 C214,216 221,250 217,282 C215,287 202,286 201,280 C202,254 198,228 190,213 Z" fill="url(#isaacCloth)" />
-                  <circle cx="209" cy="290" r="8" fill="url(#isaacSkin)" />
-                </g>
-
-                <g id="isaacArmsHappy" class="smooth-svg" style="opacity: 0; pointer-events: none;">
-                  <path d="M125,201 C104,194 90,174 94,156 C96,151 109,154 109,160 C108,172 117,185 129,192 Z" fill="url(#isaacCloth)" />
-                  <circle cx="101" cy="148" r="8.5" fill="url(#isaacSkin)" />
-
-                  <path d="M195,201 C216,194 230,174 226,156 C224,151 211,154 211,160 C212,172 203,185 191,192 Z" fill="url(#isaacCloth)" />
-                  <circle cx="219" cy="148" r="8.5" fill="url(#isaacSkin)" />
-                </g>
-
-                <g id="isaacHeadGroup" class="smooth-svg">
-                  <ellipse cx="104" cy="128" rx="7.5" ry="11" fill="url(#isaacSkinShadow)" />
-                  <ellipse cx="216" cy="128" rx="7.5" ry="11" fill="url(#isaacSkinShadow)" />
-
-                  <path id="isaacFaceHitbox"
-                    d="M106,100 C106,58 214,58 214,100 C214,145 194,178 160,178 C126,178 106,145 106,100 Z"
-                    fill="url(#isaacSkin)"
-                    style="cursor: pointer;"
-                  />
-
-                  <g id="isaacBlushContainer" class="blush-layer" style="opacity: 0.1; pointer-events: none;">
-                    <ellipse cx="127" cy="138" rx="17" ry="10" fill="url(#isaacBlush)" />
-                    <ellipse cx="193" cy="138" rx="17" ry="10" fill="url(#isaacBlush)" />
-                  </g>
-
-                  <g id="isaacEyesNormal" class="smooth-svg" pointer-events="none">
-                    <g transform="translate(135, 120)">
-                      <ellipse cx="0" cy="0" rx="11.5" ry="13.5" fill="#ffffff" />
-                      <ellipse cx="0" cy="1" rx="9.5" ry="11.5" fill="url(#isaacEyeGreen)" />
-                      <circle cx="0" cy="1.5" r="5" fill="#062826" />
-                      <circle cx="-3.5" cy="-3.5" r="3.2" fill="#ffffff" />
-                      <circle cx="3.2" cy="3.2" r="1.6" fill="#ffffff" />
-                      <path d="M-12,-3 C-8,-14 8,-14 12,-3" stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round" />
-                    </g>
-
-                    <g transform="translate(185, 120)">
-                      <ellipse cx="0" cy="0" rx="11.5" ry="13.5" fill="#ffffff" />
-                      <ellipse cx="0" cy="1" rx="9.5" ry="11.5" fill="url(#isaacEyeGreen)" />
-                      <circle cx="0" cy="1.5" r="5" fill="#062826" />
-                      <circle cx="-3.5" cy="-3.5" r="3.2" fill="#ffffff" />
-                      <circle cx="3.2" cy="3.2" r="1.6" fill="#ffffff" />
-                      <path d="M-12,-3 C-8,-14 8,-14 12,-3" stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round" />
-                    </g>
-                  </g>
-
-                  <g id="isaacEyesBlink" style="opacity: 0;" pointer-events="none">
-                    <path d="M124,122 Q135,127 146,122" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
-                    <path d="M174,122 Q185,127 196,122" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
-                  </g>
-
-                  <g id="isaacEyesHappyArc" style="opacity: 0;" pointer-events="none">
-                    <path d="M124,123 Q135,109 146,123" stroke="#1e293b" stroke-width="3.4" fill="none" stroke-linecap="round" />
-                    <path d="M174,123 Q185,109 196,123" stroke="#1e293b" stroke-width="3.4" fill="none" stroke-linecap="round" />
-                  </g>
-
-                  <g id="isaacEyesSad" style="opacity: 0;" pointer-events="none">
-                    <g transform="translate(135, 122)">
-                      <ellipse cx="0" cy="0" rx="11" ry="12.5" fill="#ffffff" />
-                      <ellipse cx="0" cy="1.5" rx="9" ry="10.5" fill="url(#isaacEyeGreen)" />
-                      <circle cx="0" cy="2" r="4.5" fill="#062826" />
-                      <circle cx="-3" cy="-2.5" r="3" fill="#ffffff" />
-                      <path d="M-9,11 L-11,24" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
-                    </g>
-                    <g transform="translate(185, 122)">
-                      <ellipse cx="0" cy="0" rx="11" ry="12.5" fill="#ffffff" />
-                      <ellipse cx="0" cy="1.5" rx="9" ry="10.5" fill="url(#isaacEyeGreen)" />
-                      <circle cx="0" cy="2" r="4.5" fill="#062826" />
-                      <circle cx="-3" cy="-2.5" r="3" fill="#ffffff" />
-                      <path d="M9,11 L11,24" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
-                    </g>
-                  </g>
-
-                  <g id="isaacEyesFear" style="opacity: 0;" pointer-events="none">
-                    <circle cx="135" cy="120" r="12.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
-                    <circle cx="135" cy="120" r="5" fill="#0d9488" />
-                    <circle cx="135" cy="120" r="2.5" fill="#062826" />
-                    <circle cx="185" cy="120" r="12.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
-                    <circle cx="185" cy="120" r="5" fill="#0d9488" />
-                    <circle cx="185" cy="120" r="2.5" fill="#062826" />
-                  </g>
-
-                  <g id="isaacBrowsGroup" pointer-events="none">
-                    <g id="isaacBrowNormal">
-                      <path d="M124,102 Q135,98 146,102" stroke="#b45309" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                      <path d="M174,102 Q185,98 196,102" stroke="#b45309" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                    </g>
-                    <g id="isaacBrowAngry" style="opacity: 0;">
-                      <path d="M123,99 L147,107" stroke="#92400e" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                      <path d="M197,99 L173,107" stroke="#92400e" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    </g>
-                    <g id="isaacBrowSad" style="opacity: 0;">
-                      <path d="M123,107 Q135,102 146,99" stroke="#b45309" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                      <path d="M197,107 Q185,102 174,99" stroke="#b45309" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                    </g>
-                  </g>
-
-                  <path d="M158.5,134 Q160,137 161.5,134" stroke="#d89d8a" stroke-width="2" fill="none" stroke-linecap="round" pointer-events="none" />
-
-                  <g id="isaacMouthsGroup" pointer-events="none">
-                    <path id="isaacMouthNormal" d="M153,149 Q160,155 167,149" stroke="#be5b5b" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                    <path id="isaacMouthHappy" d="M151,148 Q160,161 169,148 Z" fill="#e11d48" style="opacity: 0;" />
-                    <path id="isaacMouthShy" d="M153,151 Q156.5,148 160,151 Q163.5,148 167,151" stroke="#be5b5b" stroke-width="2.4" fill="none" stroke-linecap="round" style="opacity: 0;" />
-                    <path id="isaacMouthAngry" d="M153,153 Q160,147 167,153" stroke="#b91c1c" stroke-width="2.8" fill="none" stroke-linecap="round" style="opacity: 0;" />
-                    <path id="isaacMouthSad" d="M152,154 Q156,149 160,152 Q164,149 168,154" stroke="#b91c1c" stroke-width="2.6" fill="none" stroke-linecap="round" style="opacity: 0;" />
-                    <ellipse id="isaacMouthFear" cx="160" cy="151" rx="5.5" ry="7" fill="#9f1239" style="opacity: 0;" />
-                  </g>
-
-                  <g id="isaacCurlyHair" pointer-events="none">
-                    <circle cx="104" cy="96" r="17" fill="#d97706" />
-                    <circle cx="101" cy="115" r="15" fill="#d97706" />
-                    <circle cx="216" cy="96" r="17" fill="#d97706" />
-                    <circle cx="219" cy="115" r="15" fill="#d97706" />
-
-                    <circle cx="114" cy="72" r="19" fill="url(#isaacCurlGold)" />
-                    <circle cx="136" cy="56" r="21" fill="url(#isaacCurlGold)" />
-                    <circle cx="162" cy="52" r="22" fill="url(#isaacCurlGold)" />
-                    <circle cx="188" cy="58" r="20" fill="url(#isaacCurlGold)" />
-                    <circle cx="207" cy="74" r="18" fill="url(#isaacCurlGold)" />
-
-                    <circle cx="122" cy="86" r="15" fill="#fbbf24" />
-                    <circle cx="144" cy="78" r="16" fill="#fcd34d" />
-                    <circle cx="167" cy="76" r="16" fill="#fbbf24" />
-                    <circle cx="189" cy="82" r="15" fill="#f59e0b" />
-                    <circle cx="204" cy="92" r="13" fill="#fbbf24" />
-                  </g>
-                </g>
-
-                <g id="isaacHideHands" class="smooth-svg" style="opacity: 0; transform: translateY(28px); pointer-events: none;">
-                  <path d="M124,199 C112,182 114,154 123,138 L141,146 C134,161 132,181 137,194 Z" fill="url(#isaacCloth)" />
-                  <path d="M196,199 C208,182 206,154 197,138 L179,146 C186,161 188,181 183,194 Z" fill="url(#isaacCloth)" />
-                  <rect x="119" y="114" width="34" height="38" rx="14" fill="url(#isaacSkin)" stroke="#e6b09d" stroke-width="1.8" transform="rotate(-8 136 133)" />
-                  <rect x="167" y="114" width="34" height="38" rx="14" fill="url(#isaacSkin)" stroke="#e6b09d" stroke-width="1.8" transform="rotate(8 184 133)" />
-                </g>
-              </g>
-            </svg>
-          </div>
-
-          <!-- PERSONAGEM 2: MARIA -->
-          <div id="mariaSlot" class="char-slot relative h-full w-1/2 max-w-[185px] flex flex-col items-center justify-end">
-            <div class="flex items-center gap-1 mb-0.5 z-10 bg-white/90 px-2 py-0.5 rounded-full border border-pink-100 shadow-xs">
-              <span class="text-[10px] font-extrabold text-pink-600">Maria</span>
-              <span id="mariaMoodPill" class="text-[10px]">😊</span>
-            </div>
-            <svg id="mariaSvg" viewBox="0 0 320 480" class="w-full h-[94%] overflow-visible drop-shadow-md">
-              <defs>
-                <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#1e1b24" />
-                  <stop offset="65%" stop-color="#121017" />
-                  <stop offset="100%" stop-color="#272330" />
-                </linearGradient>
-                <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fff5f0" />
-                  <stop offset="100%" stop-color="#fde6dc" />
-                </linearGradient>
-                <linearGradient id="skinShadow" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f7cfc0" />
-                  <stop offset="100%" stop-color="#f2bca8" />
-                </linearGradient>
-                <linearGradient id="irisBrown" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#3b1d12" />
-                  <stop offset="55%" stop-color="#6b341e" />
-                  <stop offset="100%" stop-color="#a85a32" />
-                </linearGradient>
-                <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#ff4d79" stop-opacity="0.88" />
-                  <stop offset="65%" stop-color="#ff7597" stop-opacity="0.45" />
-                  <stop offset="100%" stop-color="#ff7597" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="blackCloth" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#2b2b33" />
-                  <stop offset="60%" stop-color="#1b1b21" />
-                  <stop offset="100%" stop-color="#111115" />
-                </linearGradient>
-                <linearGradient id="greySock" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#cbd5e1" />
-                  <stop offset="100%" stop-color="#94a3b8" />
-                </linearGradient>
-              </defs>
-
-              <ellipse cx="160" cy="458" rx="64" ry="9" fill="rgba(148, 100, 130, 0.2)" />
-
-              <g id="mariaBodyGroup" class="anim-breathe">
-                <g class="anim-hair-back">
-                  <path d="M100,104 C86,172 84,268 93,338 C112,346 136,344 160,346 C184,344 208,346 227,338 C236,268 234,172 220,104 Z" fill="url(#hairGrad)" />
-                  <path d="M93,334 L100,348 L110,336 L122,350 L135,337 L149,351 L160,339 L171,351 L185,337 L198,350 L210,336 L220,348 L227,334 Z" fill="#121017" />
-                </g>
-
-                <g id="legsGroup">
-                  <path d="M126,288 L121,394 C121,398 148,398 149,394 L157,298 Z" fill="url(#blackCloth)" />
-                  <path d="M124,393 L122,430 C122,438 148,438 148,430 L147,393 Z" fill="url(#greySock)" />
-                  <rect x="123" y="393" width="25" height="6" rx="2.5" fill="#e2e8f0" />
-                  <rect x="116" y="432" width="36" height="11" rx="5.5" fill="#0f0f13" />
-                  <path d="M118,432 C118,420 150,420 150,432 L150,436 C150,430 118,430 118,436 Z" fill="#1f1f26" />
-
-                  <path d="M194,288 L199,394 C199,398 172,398 171,394 L163,298 Z" fill="url(#blackCloth)" />
-                  <path d="M173,393 L172,430 C172,438 198,438 198,430 L196,393 Z" fill="url(#greySock)" />
-                  <rect x="172" y="393" width="25" height="6" rx="2.5" fill="#e2e8f0" />
-                  <rect x="168" y="432" width="36" height="11" rx="5.5" fill="#0f0f13" />
-                  <path d="M170,432 C170,420 202,420 202,432 L202,436 C202,430 170,430 170,436 Z" fill="#1f1f26" />
-                </g>
-
-                <path d="M124,196 C120,225 119,268 121,296 C142,302 178,302 199,296 C201,268 200,225 196,196 C180,188 140,188 124,196 Z" fill="url(#blackCloth)" />
-                <path d="M144,192 Q160,204 176,192" stroke="#3a3a45" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                <path d="M180,222 C178,219 174,220 174,223 C174,227 180,230 180,230 C180,230 186,227 186,223 C186,220 182,219 180,222 Z" fill="#f472b6" opacity="0.85" />
-
-                <rect x="150" y="172" width="20" height="24" rx="8" fill="url(#skinShadow)" />
-
-                <g id="armsNormal" class="smooth-svg">
-                  <path d="M125,199 C106,216 99,250 103,282 C105,287 118,286 119,280 C118,254 122,228 130,213 Z" fill="url(#blackCloth)" />
-                  <circle cx="111" cy="290" r="8" fill="url(#skinGrad)" />
-
-                  <path d="M195,199 C214,216 221,250 217,282 C215,287 202,286 201,280 C202,254 198,228 190,213 Z" fill="url(#blackCloth)" />
-                  <circle cx="209" cy="290" r="8" fill="url(#skinGrad)" />
-                </g>
-
-                <g id="armsHappy" class="smooth-svg" style="opacity: 0; pointer-events: none;">
-                  <path d="M125,201 C104,194 90,174 94,156 C96,151 109,154 109,160 C108,172 117,185 129,192 Z" fill="url(#blackCloth)" />
-                  <circle cx="101" cy="148" r="8.5" fill="url(#skinGrad)" />
-
-                  <path d="M195,201 C216,194 230,174 226,156 C224,151 211,154 211,160 C212,172 203,185 191,192 Z" fill="url(#blackCloth)" />
-                  <circle cx="219" cy="148" r="8.5" fill="url(#skinGrad)" />
-                </g>
-
-                <g id="headGroup" class="smooth-svg">
-                  <ellipse cx="104" cy="128" rx="7.5" ry="11" fill="url(#skinShadow)" />
-                  <ellipse cx="216" cy="128" rx="7.5" ry="11" fill="url(#skinShadow)" />
-
-                  <path id="mariaFaceHitbox"
-                    d="M106,100 C106,58 214,58 214,100 C214,145 194,178 160,178 C126,178 106,145 106,100 Z"
-                    fill="url(#skinGrad)"
-                    style="cursor: pointer;"
-                  />
-
-                  <g id="blushContainer" class="blush-layer" style="opacity: 0.12; pointer-events: none;">
-                    <ellipse cx="127" cy="138" rx="18" ry="11" fill="url(#blushGrad)" />
-                    <ellipse cx="193" cy="138" rx="18" ry="11" fill="url(#blushGrad)" />
-                    <g stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" opacity="0.72">
-                      <line x1="120" y1="135" x2="117" y2="141" />
-                      <line x1="126" y1="135" x2="123" y2="141" />
-                      <line x1="132" y1="135" x2="129" y2="141" />
-                      <line x1="188" y1="135" x2="185" y2="141" />
-                      <line x1="194" y1="135" x2="191" y2="141" />
-                      <line x1="200" y1="135" x2="197" y2="141" />
-                    </g>
-                  </g>
-
-                  <g id="eyesNormal" class="smooth-svg" pointer-events="none">
-                    <g transform="translate(135, 120)">
-                      <ellipse cx="0" cy="0" rx="12" ry="14" fill="#ffffff" />
-                      <ellipse cx="0" cy="1" rx="10" ry="12" fill="url(#irisBrown)" />
-                      <circle cx="0" cy="1.5" r="5" fill="#231009" />
-                      <circle cx="-3.5" cy="-4" r="3.5" fill="#ffffff" />
-                      <circle cx="3.5" cy="3.5" r="1.8" fill="#ffffff" />
-                      <path d="M-12.5,-3 C-8.5,-15 8.5,-15 12.5,-3" stroke="#18151c" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    </g>
-                    <g transform="translate(185, 120)">
-                      <ellipse cx="0" cy="0" rx="12" ry="14" fill="#ffffff" />
-                      <ellipse cx="0" cy="1" rx="10" ry="12" fill="url(#irisBrown)" />
-                      <circle cx="0" cy="1.5" r="5" fill="#231009" />
-                      <circle cx="-3.5" cy="-4" r="3.5" fill="#ffffff" />
-                      <circle cx="3.5" cy="3.5" r="1.8" fill="#ffffff" />
-                      <path d="M-12.5,-3 C-8.5,-15 8.5,-15 12.5,-3" stroke="#18151c" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    </g>
-                  </g>
-
-                  <g id="eyesBlink" style="opacity: 0;" pointer-events="none">
-                    <path d="M123,122 Q135,128 147,122" stroke="#18151c" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    <path d="M173,122 Q185,128 197,122" stroke="#18151c" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                  </g>
-
-                  <g id="eyesHappyArc" style="opacity: 0;" pointer-events="none">
-                    <path d="M123,123 Q135,109 147,123" stroke="#18151c" stroke-width="3.5" fill="none" stroke-linecap="round" />
-                    <path d="M173,123 Q185,109 197,123" stroke="#18151c" stroke-width="3.5" fill="none" stroke-linecap="round" />
-                  </g>
-
-                  <g id="eyesSad" style="opacity: 0;" pointer-events="none">
-                    <g transform="translate(135, 122)">
-                      <ellipse cx="0" cy="0" rx="11.5" ry="13" fill="#ffffff" />
-                      <ellipse cx="0" cy="1.5" rx="9.5" ry="11" fill="url(#irisBrown)" />
-                      <circle cx="0" cy="2" r="4.8" fill="#231009" />
-                      <circle cx="-3" cy="-2.5" r="3.2" fill="#ffffff" />
-                      <path d="M-10,8 Q0,14 10,8" stroke="#bae6fd" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    </g>
-                    <g transform="translate(185, 122)">
-                      <ellipse cx="0" cy="0" rx="11.5" ry="13" fill="#ffffff" />
-                      <ellipse cx="0" cy="1.5" rx="9.5" ry="11" fill="url(#irisBrown)" />
-                      <circle cx="0" cy="2" r="4.8" fill="#231009" />
-                      <circle cx="-3" cy="-2.5" r="3.2" fill="#ffffff" />
-                      <path d="M-10,8 Q0,14 10,8" stroke="#bae6fd" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    </g>
-                  </g>
-
-                  <g id="eyesFear" style="opacity: 0;" pointer-events="none">
-                    <circle cx="135" cy="120" r="12.5" fill="#ffffff" stroke="#18151c" stroke-width="2.5" />
-                    <circle cx="135" cy="120" r="5.5" fill="#6b341e" />
-                    <circle cx="135" cy="120" r="2.6" fill="#1a0d08" />
-                    <circle cx="185" cy="120" r="12.5" fill="#ffffff" stroke="#18151c" stroke-width="2.5" />
-                    <circle cx="185" cy="120" r="5.5" fill="#6b341e" />
-                    <circle cx="185" cy="120" r="2.6" fill="#1a0d08" />
-                  </g>
-
-                  <g id="eyebrowsGroup" pointer-events="none">
-                    <g id="browNormal">
-                      <path d="M124,102 Q135,98 146,102" stroke="#1e1b24" stroke-width="2.5" fill="none" stroke-linecap="round" />
-                      <path d="M174,102 Q185,98 196,102" stroke="#1e1b24" stroke-width="2.5" fill="none" stroke-linecap="round" />
-                    </g>
-                    <g id="browAngry" style="opacity: 0;">
-                      <path d="M123,99 L147,107" stroke="#1e1b24" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                      <path d="M197,99 L173,107" stroke="#1e1b24" stroke-width="3.2" fill="none" stroke-linecap="round" />
-                    </g>
-                    <g id="browSad" style="opacity: 0;">
-                      <path d="M123,107 Q135,102 146,99" stroke="#1e1b24" stroke-width="2.5" fill="none" stroke-linecap="round" />
-                      <path d="M197,107 Q185,102 174,99" stroke="#1e1b24" stroke-width="2.5" fill="none" stroke-linecap="round" />
-                    </g>
-                  </g>
-
-                  <path d="M158.5,134 Q160,137 161.5,134" stroke="#d99b88" stroke-width="2" fill="none" stroke-linecap="round" pointer-events="none" />
-
-                  <g id="mouthsGroup" pointer-events="none">
-                    <path id="mouthNormal" d="M153,149 Q160,155 167,149" stroke="#c9646c" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                    <path id="mouthHappy" d="M151,148 Q160,162 169,148 Z" fill="#e11d48" style="opacity: 0;" />
-                    <path id="mouthShy" d="M153,151 Q156.5,148 160,151 Q163.5,148 167,151" stroke="#c9646c" stroke-width="2.4" fill="none" stroke-linecap="round" style="opacity: 0;" />
-                    <path id="mouthAngry" d="M153,153 Q160,147 167,153" stroke="#b91c1c" stroke-width="2.8" fill="none" stroke-linecap="round" style="opacity: 0;" />
-                    <path id="mouthSad" d="M152,154 Q156,149 160,152 Q164,149 168,154" stroke="#be123c" stroke-width="2.5" fill="none" stroke-linecap="round" style="opacity: 0;" />
-                    <ellipse id="mouthFear" cx="160" cy="151" rx="5.5" ry="7" fill="#9f1239" style="opacity: 0;" />
-                  </g>
-
-                  <g id="hairFrontGroup" pointer-events="none">
-                    <path d="M101,103 C101,52 219,52 219,103 C214,84 201,76 160,76 C119,76 106,84 101,103 Z" fill="url(#hairGrad)" />
-                    <path d="M111,86 C110,100 113,110 119,115 C122,103 125,94 129,87 Z" fill="#121017" />
-                    <path d="M128,82 C127,99 131,110 137,114 C140,102 143,93 146,84 Z" fill="#17141d" />
-                    <path d="M145,81 C146,98 151,109 157,113 C160,101 162,92 165,82 Z" fill="#121017" />
-                    <path d="M164,81 C167,97 171,108 177,112 C180,100 182,91 185,82 Z" fill="#17141d" />
-                    <path d="M184,82 C187,98 192,109 197,113 C200,101 202,92 204,84 Z" fill="#121017" />
-                    <path d="M202,86 C206,100 210,110 214,114 C217,102 219,94 220,87 Z" fill="#17141d" />
-
-                    <path class="anim-hair-left" d="M102,97 C96,142 98,198 106,238 C112,226 114,190 112,142 C110,122 109,108 112,97 Z" fill="url(#hairGrad)" />
-                    <path class="anim-hair-right" d="M218,97 C224,142 222,198 214,238 C208,226 206,190 208,142 C210,122 211,108 208,97 Z" fill="url(#hairGrad)" />
-                  </g>
-                </g>
-
-                <g id="hideFacePillow" class="smooth-svg" style="opacity: 0; transform: translateY(36px) scale(0.9); pointer-events: none;">
-                  <rect x="108" y="128" width="104" height="72" rx="26" fill="#fbcfe8" stroke="#f472b6" stroke-width="3" />
-                  <path d="M120,130 L127,117 L139,128 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" />
-                  <path d="M200,130 L193,117 L181,128 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" />
-                  <circle cx="143" cy="158" r="2.8" fill="#be185d" />
-                  <circle cx="177" cy="158" r="2.8" fill="#be185d" />
-                  <path d="M155,162 Q160,167 165,162" stroke="#be185d" stroke-width="2.2" fill="none" stroke-linecap="round" />
-                </g>
-
-                <g id="hideFaceHands" class="smooth-svg" style="opacity: 0; transform: translateY(28px); pointer-events: none;">
-                  <path d="M124,199 C112,182 114,154 123,138 L141,146 C134,161 132,181 137,194 Z" fill="url(#blackCloth)" />
-                  <path d="M196,199 C208,182 206,154 197,138 L179,146 C186,161 188,181 183,194 Z" fill="url(#blackCloth)" />
-                  <rect x="119" y="114" width="34" height="38" rx="14" fill="url(#skinGrad)" stroke="#ebb7a6" stroke-width="1.8" transform="rotate(-8 136 133)" />
-                  <rect x="167" y="114" width="34" height="38" rx="14" fill="url(#skinGrad)" stroke="#ebb7a6" stroke-width="1.8" transform="rotate(8 184 133)" />
-                  <g class="steam-puff">
-                    <circle cx="108" cy="80" r="6" fill="#ffffff" opacity="0.85" />
-                    <circle cx="212" cy="78" r="7" fill="#ffffff" opacity="0.85" />
-                  </g>
-                </g>
-              </g>
-            </svg>
-          </div>
-
-        </div>
-
-        <!-- Medidor Lateral de Vergonha (0% a 100%, subindo de 5 em 5%) -->
-        <div class="absolute right-1.5 sm:right-2.5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center bg-white/92 backdrop-blur-md px-2 py-2.5 rounded-3xl border-2 border-pink-200 shadow-lg">
-          <span class="text-sm mb-0.5" id="blushMeterIcon">😊</span>
-          <span class="text-[8.5px] font-extrabold uppercase tracking-wider text-pink-500 mb-1 text-center leading-tight">
-            Vergonha
-          </span>
-
-          <div class="relative w-[18px] h-40 bg-pink-100 rounded-full overflow-hidden border border-pink-200 shadow-inner flex flex-col justify-end">
-            <div class="absolute inset-x-0 bottom-1/4 border-t border-dashed border-pink-300/80 z-10"></div>
-            <div class="absolute inset-x-0 bottom-2/4 border-t border-dashed border-pink-300/80 z-10"></div>
-            <div class="absolute inset-x-0 bottom-3/4 border-t border-dashed border-pink-300/80 z-10"></div>
-
-            <div id="blushBarFill"
-              class="w-full rounded-full transition-all duration-300 ease-out"
-              style="height: 0%; background: linear-gradient(180deg, #e11d48 0%, #fb7185 55%, #fda4af 100%);">
-            </div>
-          </div>
-
-          <span id="blushPercentText" class="mt-1 text-[11px] font-extrabold text-rose-600">
-            0%
-          </span>
-          <span class="text-[8px] font-bold text-pink-400 mt-0.5">+5/💋</span>
-        </div>
-
+      <div class="row">
+        <button id="pokeBtn">Toque (+5%)</button>
+        <button id="kissBtn" class="secondary">Beijo (+15%)</button>
+        <button id="complimentBtn" class="secondary">Elogio (+10%)</button>
+        <button id="teaseBtn" class="secondary">Provocar (+8%)</button>
+        <button id="blushBtn" class="secondary">Deixar com vergonha (+10%)</button>
       </div>
-    </main>
+    </div>
 
-    <!-- Painel Inferior de Elogios e Conversa em Tempo Real -->
-    <section class="relative z-20 bg-white/95 backdrop-blur-md border-t-2 border-pink-100 px-3 pt-2 pb-3 rounded-t-3xl shadow-[0_-8px_25px_rgba(244,114,182,0.12)]">
-
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 mb-1">
-        <button type="button" data-msg="Tô assistindo TikTok agora! 📱" class="quick-btn shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-700 border border-amber-200 text-[11px] font-bold transition">
-          📱 Assistindo TikTok
-        </button>
-        <button type="button" data-msg="Você é muito linda e fofa! ✨" class="quick-btn shrink-0 px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 active:scale-95 text-pink-600 border border-pink-200 text-[11px] font-bold transition">
-          💖 Elogio
-        </button>
-        <button type="button" data-msg="Me conta sobre o namorado Isaac! 💕" class="quick-btn shrink-0 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-600 border border-rose-200 text-[11px] font-bold transition">
-          💑 Isaac
-        </button>
-        <button type="button" data-msg="Qual música do Jão e do BTS tá no repeat hoje? 🎶💜" class="quick-btn shrink-0 px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 active:scale-95 text-purple-600 border border-purple-200 text-[11px] font-bold transition">
-          💜 Jão &amp; BTS
-        </button>
-        <button type="button" data-msg="Nossa, que mancada! Por que você tá falando isso?" class="quick-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 border border-slate-200 text-[11px] font-bold transition">
-          😠 Provocar
-        </button>
-        <button type="button" data-msg="Buuu! Olha um fantasma aí!" class="quick-btn shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-600 border border-indigo-200 text-[11px] font-bold transition">
-          👻 Susto
-        </button>
+    <div class="card">
+      <strong>Meu estado atual</strong>
+      <div class="row">
+        <select id="myMood">
+          <option value="Feliz 😄">Feliz 😄</option>
+          <option value="Apaixonado(a) 🥰">Apaixonado(a) 🥰</option>
+          <option value="Raiva / Emburrada 😠">Raiva / Emburrada 😠</option>
+          <option value="Triste 😢">Triste 😢</option>
+          <option value="Com sono 😴">Com sono 😴</option>
+        </select>
+        <select id="myActivity">
+          <option value="Conversando 💬">Conversando 💬</option>
+          <option value="Assistindo TikTok 📱">Assistindo TikTok 📱</option>
+          <option value="Jogando 🎮">Jogando 🎮</option>
+          <option value="Dormindo 💤">Dormindo 💤</option>
+          <option value="Estudando 📚">Estudando 📚</option>
+          <option value="Ouvindo música 🎧">Ouvindo música 🎧</option>
+        </select>
+        <button id="updateStateBtn">Atualizar</button>
       </div>
+    </div>
 
-      <form id="chatForm" class="flex items-center gap-2">
-        <input
-          type="text"
-          id="chatInput"
-          autocomplete="off"
-          placeholder="Envie mensagem e veja a resposta pelo humor..."
-          class="flex-1 bg-pink-50/70 focus:bg-white text-slate-700 placeholder-pink-300 text-sm font-semibold px-3.5 py-2 rounded-2xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none transition"
-        />
-        <button
-          type="submit"
-          id="sendBtn"
-          class="px-4 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-95 text-white font-bold text-sm shadow-md shadow-pink-200 transition flex items-center justify-center shrink-0"
-        >
-          Enviar 💌
-        </button>
-      </form>
-    </section>
-
-    <!-- Modal de Sala Conectada + Config Firebase Realtime Database -->
-    <div id="roomModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden items-center justify-center p-4">
-      <div class="bg-white rounded-3xl max-w-sm w-full p-4 sm:p-5 shadow-2xl border-2 border-pink-100 space-y-3 max-h-[90dvh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-slate-800">📱 Sala Conectada (Dois Celulares)</h2>
-          <button type="button" id="closeRoomModalBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
-        </div>
-
-        <p class="text-xs text-slate-500 leading-relaxed">
-          Abra nos dois celulares (ou em duas abas) com o mesmo código de sala. Quando um altera o humor do personagem ou envia mensagem, o outro recebe ao vivo pelo Firebase Realtime Database.
-        </p>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Código da Sala</label>
-          <div class="flex gap-2">
-            <input
-              type="text"
-              id="roomCodeInput"
-              maxlength="14"
-              value="CASAL26"
-              class="flex-1 uppercase font-extrabold tracking-wider text-sm px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none text-slate-700"
-            />
-            <button type="button" id="randomRoomBtn" class="px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 font-bold text-xs border border-pink-200">
-              Gerar
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Seu papel neste celular</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="modalRoleIsaac" class="py-2 px-3 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-800 font-bold text-xs">
-              🦱 Sou o Isaac
-            </button>
-            <button type="button" id="modalRoleMaria" class="py-2 px-3 rounded-xl border-2 border-pink-200 bg-white text-pink-600 font-bold text-xs">
-              🖤 Sou a Maria
-            </button>
-          </div>
-        </div>
-
-        <button type="button" id="connectRoomBtn" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-sm shadow-md active:scale-98 transition">
-          Salvar e Conectar Sala ✨
-        </button>
+    <div class="card">
+      <strong>Chat ao vivo</strong>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Escreva uma mensagem..." />
+        <button id="sendChatBtn">Enviar</button>
       </div>
     </div>
   </div>
 
-  <!-- Camada de Sincronização: Firebase Realtime Database (maria-e-isaac) + Fallback Local -->
   <script type="module">
-    const DEFAULT_FIREBASE_CONFIG = {
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onValue,
+      limitToLast,
+      query
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
       apiKey: "AIzaSyDmGE07aE2_GajTef3a-57d7iwBrwyhriI",
       authDomain: "maria-e-isaac.firebaseapp.com",
       databaseURL: "https://maria-e-isaac-default-rtdb.firebaseio.com",
@@ -885,890 +340,332 @@
       measurementId: "G-7X3T56FKD3"
     };
 
-    let rtdbApi = null;
-    let rtdbInstance = null;
-    let unsubRoom = null;
-    let currentRoom = 'CASAL26';
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-    const STORAGE_ROOM_PREFIX = 'maria_isaac_rtdb_sim_';
-    const CHANNEL_NAME = 'maria_isaac_rtdb_channel_v1';
+    const whoAmIEl = document.getElementById("whoAmI");
+    const roomCodeEl = document.getElementById("roomCode");
+    const connectBtn = document.getElementById("connectBtn");
+    const clearBlushBtn = document.getElementById("clearBlushBtn");
+    const connStatusEl = document.getElementById("connStatus");
 
-    const channel = typeof BroadcastChannel !== 'undefined'
-      ? new BroadcastChannel(CHANNEL_NAME)
-      : null;
+    const partnerTitleEl = document.getElementById("partnerTitle");
+    const partnerStageEl = document.getElementById("partnerStage");
+    const partnerAvatarEl = document.getElementById("partnerAvatar");
+    const partnerHairEl = document.getElementById("partnerHair");
+    const eyeLeftEl = document.getElementById("eyeLeft");
+    const eyeRightEl = document.getElementById("eyeRight");
+    const partnerMouthEl = document.getElementById("partnerMouth");
+    const partnerMoodEl = document.getElementById("partnerMood");
+    const partnerActivityEl = document.getElementById("partnerActivity");
+    const partnerReactionEl = document.getElementById("partnerReaction");
 
-    async function initRealtimeDatabase() {
-      const cfg = DEFAULT_FIREBASE_CONFIG;
+    const blushFillEl = document.getElementById("blushFill");
+    const blushPctEl = document.getElementById("blushPct");
 
-      try {
-        const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-        const { getDatabase, ref, set, onValue, off } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js');
+    const myMoodEl = document.getElementById("myMood");
+    const myActivityEl = document.getElementById("myActivity");
+    const updateStateBtn = document.getElementById("updateStateBtn");
 
-        const app = getApps().length > 0 ? getApps()[0] : initializeApp(cfg);
-        rtdbInstance = getDatabase(app);
-        rtdbApi = { ref, set, onValue, off };
-        window.MariaIsaacApp.setSyncStatus('cloud', 'Firebase RTDB');
-      } catch (err) {
-        window.MariaIsaacApp.setSyncStatus('local', 'Fallback Local');
+    const pokeBtn = document.getElementById("pokeBtn");
+    const kissBtn = document.getElementById("kissBtn");
+    const complimentBtn = document.getElementById("complimentBtn");
+    const teaseBtn = document.getElementById("teaseBtn");
+    const blushBtn = document.getElementById("blushBtn");
+
+    const chatBoxEl = document.getElementById("chatBox");
+    const chatInputEl = document.getElementById("chatInput");
+    const sendChatBtn = document.getElementById("sendChatBtn");
+
+    let currentBlush = 0;
+    let latestPartnerMood = "Feliz 😄";
+    let unsubPartner = null;
+    let unsubReaction = null;
+    let unsubBlush = null;
+    let unsubChat = null;
+
+    function getSanitizedRoom() {
+      return (roomCodeEl.value || "nosso-cantinho")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]/g, "-");
+    }
+
+    function getPartnerName() {
+      return whoAmIEl.value === "Isaac" ? "Maria" : "Isaac";
+    }
+
+    function applyPartnerAppearance(partnerName) {
+      partnerTitleEl.textContent = `Vendo: ${partnerName}`;
+      if (partnerName === "Maria") {
+        partnerHairEl.className = "hair maria";
+        eyeLeftEl.className = "eye maria";
+        eyeRightEl.className = "eye maria";
+      } else {
+        partnerHairEl.className = "hair isaac";
+        eyeLeftEl.className = "eye isaac";
+        eyeRightEl.className = "eye isaac";
       }
     }
 
-    if (channel) {
-      channel.onmessage = (event) => {
-        const data = event.data;
-        if (!data || data.room !== currentRoom || data.senderId === window.MariaIsaacApp.clientId) return;
-        window.MariaIsaacApp.applyRemoteState(data.payload, true);
+    function applyMouthMood(moodText = "") {
+      const m = moodText.toLowerCase();
+      partnerMouthEl.className = "mouth";
+      if (m.includes("triste")) {
+        partnerMouthEl.classList.add("sad");
+      } else if (m.includes("raiva") || m.includes("emburrada") || m.includes("bravo")) {
+        partnerMouthEl.classList.add("angry");
+      }
+    }
+
+    function renderBlush(val) {
+      currentBlush = Math.max(0, Math.min(100, Number(val) || 0));
+      blushFillEl.style.height = `${currentBlush}%`;
+      blushPctEl.textContent = `${currentBlush}%`;
+      if (currentBlush > 0) {
+        partnerStageEl.classList.add("blush");
+      } else {
+        partnerStageEl.classList.remove("blush");
+      }
+    }
+
+    function triggerBlushPulse() {
+      partnerStageEl.classList.add("blush");
+      setTimeout(() => {
+        if (currentBlush === 0) partnerStageEl.classList.remove("blush");
+      }, 2200);
+    }
+
+    function triggerHappyPulse() {
+      partnerStageEl.classList.add("happy-glow");
+      setTimeout(() => {
+        partnerStageEl.classList.remove("happy-glow");
+      }, 2200);
+    }
+
+    function mentionsMaria(text = "") {
+      const normalized = text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+      return /\bmaria\b/.test(normalized);
+    }
+
+    function buildMoodReply(sender, moodText, incomingText, isIsaacTrigger = false) {
+      if (isIsaacTrigger && mentionsMaria(incomingText)) {
+        return {
+          mood: "Feliz 😄",
+          reply: "Eu amo muito a Maria! Ela é o amor da minha vida inteira! 😄💖✨"
+        };
+      }
+
+      const m = (moodText || "Feliz 😄").toLowerCase();
+      if (m.includes("raiva") || m.includes("emburrada") || m.includes("bravo")) {
+        return {
+          mood: moodText,
+          reply: `Tô com raiva agora! "${incomingText}" — fala direito comigo! 😠💢`
+        };
+      }
+      if (m.includes("apaixonado")) {
+        return {
+          mood: moodText,
+          reply: `Awnn, você falando "${incomingText}" me deixa todo apaixonado... 🥰💕`
+        };
+      }
+      if (m.includes("triste")) {
+        return {
+          mood: moodText,
+          reply: `Ai... li "${incomingText}", mas hoje eu tô meio triste aqui... 😢💧`
+        };
+      }
+      if (m.includes("sono")) {
+        return {
+          mood: moodText,
+          reply: `Huum... bocejo... li "${incomingText}", mas tô morrendo de sono... 😴💤`
+        };
+      }
+      return {
+        mood: moodText,
+        reply: `${sender} respondeu de boa: "${incomingText}" — bora continuar! 😄✨`
       };
     }
 
-    window.addEventListener('storage', (event) => {
-      if (!event.key || !event.newValue) return;
-      if (event.key === STORAGE_ROOM_PREFIX + currentRoom) {
-        try {
-          const parsed = JSON.parse(event.newValue);
-          if (!parsed || parsed.senderId === window.MariaIsaacApp.clientId) return;
-          window.MariaIsaacApp.applyRemoteState(parsed.payload, true);
-        } catch (err) {}
+    function publishMyState(overrideMood = null) {
+      const room = getSanitizedRoom();
+      const moodToSave = overrideMood || myMoodEl.value;
+      if (overrideMood) {
+        myMoodEl.value = overrideMood;
       }
+      set(ref(db, `rooms/${room}/users/${whoAmIEl.value}`), {
+        mood: moodToSave,
+        activity: myActivityEl.value,
+        updatedAt: Date.now()
+      });
+    }
+
+    function connectRoom() {
+      const room = getSanitizedRoom();
+      const me = whoAmIEl.value;
+      const partner = getPartnerName();
+
+      applyPartnerAppearance(partner);
+      connStatusEl.textContent = `Sala: ${room} • Conectado como ${me}`;
+
+      if (unsubPartner) unsubPartner();
+      if (unsubReaction) unsubReaction();
+      if (unsubBlush) unsubBlush();
+      if (unsubChat) unsubChat();
+
+      publishMyState();
+
+      unsubPartner = onValue(ref(db, `rooms/${room}/users/${partner}`), (snap) => {
+        const data = snap.val();
+        if (data) {
+          latestPartnerMood = data.mood || "Feliz 😄";
+          partnerMoodEl.textContent = `Humor: ${latestPartnerMood}`;
+          partnerActivityEl.textContent = `Atividade: ${data.activity || "Conversando 💬"}`;
+          applyMouthMood(latestPartnerMood);
+        } else {
+          latestPartnerMood = "Feliz 😄";
+          partnerMoodEl.textContent = "Humor: Aguardando...";
+          partnerActivityEl.textContent = "Atividade: Offline";
+          applyMouthMood("");
+        }
+      });
+
+      unsubReaction = onValue(ref(db, `rooms/${room}/reactions/${partner}`), (snap) => {
+        const rx = snap.val();
+        if (!rx) return;
+        partnerReactionEl.textContent = rx.text || "";
+        if (rx.blush) triggerBlushPulse();
+      });
+
+      unsubBlush = onValue(ref(db, `rooms/${room}/blush`), (snap) => {
+        if (snap.exists()) renderBlush(snap.val());
+      });
+
+      unsubChat = onValue(query(ref(db, `rooms/${room}/chat`), limitToLast(40)), (snap) => {
+        chatBoxEl.innerHTML = "";
+        snap.forEach((child) => {
+          const item = child.val();
+          const div = document.createElement("div");
+          div.className = "msg";
+          const strong = document.createElement("strong");
+          strong.textContent = `${item.sender}:`;
+          div.appendChild(strong);
+          div.appendChild(document.createTextNode(` ${item.text}`));
+          if (item.mood) {
+            const span = document.createElement("span");
+            span.className = "mood-tag";
+            span.textContent = `[${item.mood}]`;
+            div.appendChild(span);
+          }
+          chatBoxEl.appendChild(div);
+        });
+        chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
+      });
+    }
+
+    function sendReaction(label, addBlush = 5, blushPulse = true) {
+      const room = getSanitizedRoom();
+      const me = whoAmIEl.value;
+      const partner = getPartnerName();
+      const nextVal = Math.min(100, currentBlush + addBlush);
+
+      renderBlush(nextVal);
+      set(ref(db, `rooms/${room}/blush`), nextVal);
+      set(ref(db, `rooms/${room}/reactions/${partner}`), {
+        text: `${me} enviou ${label} para ${partner}!`,
+        blush: blushPulse,
+        ts: Date.now()
+      });
+      if (blushPulse) triggerBlushPulse();
+    }
+
+    function sendMessage() {
+      const text = chatInputEl.value.trim();
+      if (!text) return;
+
+      const room = getSanitizedRoom();
+      const me = whoAmIEl.value;
+      const partner = getPartnerName();
+      const heardMaria = mentionsMaria(text);
+
+      let myCurrentMood = myMoodEl.value;
+      if (heardMaria && me === "Isaac") {
+        myCurrentMood = "Feliz 😄";
+        publishMyState("Feliz 😄");
+      }
+
+      push(ref(db, `rooms/${room}/chat`), {
+        sender: me,
+        text,
+        mood: myCurrentMood,
+        ts: Date.now()
+      });
+
+      const myMoodResponse = buildMoodReply(me, myCurrentMood, text, heardMaria && me === "Isaac");
+      partnerReactionEl.textContent = myMoodResponse.reply;
+      applyMouthMood(myMoodResponse.mood);
+
+      let partnerMoodForReply = latestPartnerMood;
+      let partnerIsIsaacTrigger = false;
+      if (heardMaria && partner === "Isaac") {
+        partnerMoodForReply = "Feliz 😄";
+        partnerIsIsaacTrigger = true;
+        latestPartnerMood = "Feliz 😄";
+        partnerMoodEl.textContent = "Humor: Feliz 😄";
+        applyMouthMood("Feliz 😄");
+        triggerHappyPulse();
+        set(ref(db, `rooms/${room}/users/Isaac`), {
+          mood: "Feliz 😄",
+          activity: myActivityEl.value,
+          updatedAt: Date.now()
+        });
+      } else if (heardMaria && me === "Isaac") {
+        triggerHappyPulse();
+      }
+
+      const partnerMoodResponse = buildMoodReply(partner, partnerMoodForReply, text, partnerIsIsaacTrigger);
+      push(ref(db, `rooms/${room}/chat`), {
+        sender: partner,
+        text: partnerMoodResponse.reply,
+        mood: partnerMoodResponse.mood,
+        ts: Date.now() + 1
+      });
+
+      chatInputEl.value = "";
+    }
+
+    connectBtn.addEventListener("click", connectRoom);
+    whoAmIEl.addEventListener("change", connectRoom);
+    myMoodEl.addEventListener("change", () => {
+      publishMyState();
+      applyMouthMood(myMoodEl.value);
     });
 
-    function subscribeToRoom(roomCode) {
-      currentRoom = (roomCode || 'CASAL26').toUpperCase().trim() || 'CASAL26';
-
-      if (rtdbApi && rtdbInstance && unsubRoom) {
-        try {
-          rtdbApi.off(unsubRoom.refNode, 'value', unsubRoom.cb);
-        } catch (e) {}
-        unsubRoom = null;
-      }
-
-      try {
-        const savedLocal = localStorage.getItem(STORAGE_ROOM_PREFIX + currentRoom);
-        if (savedLocal) {
-          const parsed = JSON.parse(savedLocal);
-          if (parsed && parsed.payload) {
-            window.MariaIsaacApp.applyRemoteState(parsed.payload, false);
-          }
-        }
-      } catch (e) {}
-
-      if (rtdbApi && rtdbInstance) {
-        try {
-          const refNode = rtdbApi.ref(rtdbInstance, `rooms/${currentRoom}`);
-          const cb = (snapshot) => {
-            if (!snapshot.exists()) return;
-            const payload = snapshot.val();
-            if (!payload || payload.senderId === window.MariaIsaacApp.clientId) return;
-            window.MariaIsaacApp.applyRemoteState(payload, true);
-          };
-          rtdbApi.onValue(refNode, cb);
-          unsubRoom = { refNode, cb };
-        } catch (err) {
-          window.MariaIsaacApp.setSyncStatus('local', 'Fallback Local');
-        }
-      }
-    }
-
-    async function publishRoomState(payload) {
-      const enriched = {
-        ...payload,
-        room: currentRoom,
-        senderId: window.MariaIsaacApp.clientId,
-        updatedAt: Date.now()
-      };
-
-      try {
-        localStorage.setItem(
-          STORAGE_ROOM_PREFIX + currentRoom,
-          JSON.stringify({ room: currentRoom, senderId: window.MariaIsaacApp.clientId, payload: enriched })
-        );
-      } catch (err) {}
-
-      if (channel) {
-        try {
-          channel.postMessage({
-            room: currentRoom,
-            senderId: window.MariaIsaacApp.clientId,
-            payload: enriched
-          });
-        } catch (err) {}
-      }
-
-      if (rtdbApi && rtdbInstance) {
-        try {
-          const refNode = rtdbApi.ref(rtdbInstance, `rooms/${currentRoom}`);
-          await rtdbApi.set(refNode, enriched);
-        } catch (err) {}
-      }
-    }
-
-    window.MariaIsaacBridge = {
-      subscribeToRoom,
-      publishRoomState,
-      reinitFirebase: async () => {
-        await initRealtimeDatabase();
-        subscribeToRoom(currentRoom);
-      }
-    };
-
-    await initRealtimeDatabase();
-    subscribeToRoom(currentRoom);
-  </script>
-
-  <!-- Lógica Principal da Aplicação, Humores Bidirecionais e Animação -->
-  <script>
-    (function () {
-      const clientId = 'dev_' + Math.random().toString(36).slice(2, 9);
-
-      const MOOD_META = {
-        happy: { key: 'happy', icon: '😊', label: 'Feliz', badge: '😊 Feliz' },
-        shy: { key: 'shy', icon: '😳', label: 'Corada / Vergonha', badge: '😳 Corada / Vergonha' },
-        angry: { key: 'angry', icon: '😠', label: 'Raiva / Emburrada', badge: '😠 Raiva / Emburrada' },
-        sad: { key: 'sad', icon: '😢', label: 'Triste', badge: '😢 Triste' },
-        fear: { key: 'fear', icon: '😨', label: 'Medo / Assustada', badge: '😨 Medo / Assustada' },
-        fancam: { key: 'fancam', icon: '🎶💜', label: 'Jão & BTS', badge: '🎶💜 Jão & BTS' }
-      };
-
-      const state = {
-        activeRole: 'isaac',
-        roomCode: 'CASAL26',
-        mariaMood: 'happy',
-        isaacMood: 'happy',
-        blushLevel: 0,
-        isHidingFace: false,
-        hideMode: 'hands',
-        soundEnabled: true,
-        hideTimeout: null
-      };
-
-      const dom = {
-        roleBadge: document.getElementById('roleBadge'),
-        headerRoomCode: document.getElementById('headerRoomCode'),
-        syncDot: document.getElementById('syncDot'),
-        syncModeTag: document.getElementById('syncModeTag'),
-        openRoomModalBtn: document.getElementById('openRoomModalBtn'),
-        roomModal: document.getElementById('roomModal'),
-        closeRoomModalBtn: document.getElementById('closeRoomModalBtn'),
-        roomCodeInput: document.getElementById('roomCodeInput'),
-        randomRoomBtn: document.getElementById('randomRoomBtn'),
-        modalRoleIsaac: document.getElementById('modalRoleIsaac'),
-        modalRoleMaria: document.getElementById('modalRoleMaria'),
-        connectRoomBtn: document.getElementById('connectRoomBtn'),
-        selectIsaacBtn: document.getElementById('selectIsaacBtn'),
-        selectMariaBtn: document.getElementById('selectMariaBtn'),
-        activeMoodTargetName: document.getElementById('activeMoodTargetName'),
-        activeMoodLabel: document.getElementById('activeMoodLabel'),
-        moodSelectorRow: document.getElementById('moodSelectorRow'),
-        isaacMoodPill: document.getElementById('isaacMoodPill'),
-        mariaMoodPill: document.getElementById('mariaMoodPill'),
-        isaacSlot: document.getElementById('isaacSlot'),
-        mariaSlot: document.getElementById('mariaSlot'),
-        mariaFaceHitbox: document.getElementById('mariaFaceHitbox'),
-        isaacFaceHitbox: document.getElementById('isaacFaceHitbox'),
-        stageArea: document.getElementById('stageArea'),
-        effectsLayer: document.getElementById('effectsLayer'),
-        tapHint: document.getElementById('tapHint'),
-        mariaBodyGroup: document.getElementById('mariaBodyGroup'),
-        isaacBodyGroup: document.getElementById('isaacBodyGroup'),
-        blushContainer: document.getElementById('blushContainer'),
-        isaacBlushContainer: document.getElementById('isaacBlushContainer'),
-        blushBarFill: document.getElementById('blushBarFill'),
-        blushPercentText: document.getElementById('blushPercentText'),
-        blushMeterIcon: document.getElementById('blushMeterIcon'),
-        speakerTag: document.getElementById('speakerTag'),
-        replyMoodBadge: document.getElementById('replyMoodBadge'),
-        speechText: document.getElementById('speechText'),
-        speechBubble: document.getElementById('speechBubble'),
-        soundToggleBtn: document.getElementById('soundToggleBtn'),
-        calmBtn: document.getElementById('calmBtn'),
-        chatForm: document.getElementById('chatForm'),
-        chatInput: document.getElementById('chatInput'),
-        armsNormal: document.getElementById('armsNormal'),
-        armsHappy: document.getElementById('armsHappy'),
-        isaacArmsNormal: document.getElementById('isaacArmsNormal'),
-        isaacArmsHappy: document.getElementById('isaacArmsHappy'),
-        hideFacePillow: document.getElementById('hideFacePillow'),
-        hideFaceHands: document.getElementById('hideFaceHands'),
-        isaacHideHands: document.getElementById('isaacHideHands'),
-        eyesNormal: document.getElementById('eyesNormal'),
-        eyesBlink: document.getElementById('eyesBlink'),
-        eyesHappyArc: document.getElementById('eyesHappyArc'),
-        eyesSad: document.getElementById('eyesSad'),
-        eyesFear: document.getElementById('eyesFear'),
-        browNormal: document.getElementById('browNormal'),
-        browAngry: document.getElementById('browAngry'),
-        browSad: document.getElementById('browSad'),
-        mouthNormal: document.getElementById('mouthNormal'),
-        mouthHappy: document.getElementById('mouthHappy'),
-        mouthShy: document.getElementById('mouthShy'),
-        mouthAngry: document.getElementById('mouthAngry'),
-        mouthSad: document.getElementById('mouthSad'),
-        mouthFear: document.getElementById('mouthFear'),
-        isaacEyesNormal: document.getElementById('isaacEyesNormal'),
-        isaacEyesBlink: document.getElementById('isaacEyesBlink'),
-        isaacEyesHappyArc: document.getElementById('isaacEyesHappyArc'),
-        isaacEyesSad: document.getElementById('isaacEyesSad'),
-        isaacEyesFear: document.getElementById('isaacEyesFear'),
-        isaacBrowNormal: document.getElementById('isaacBrowNormal'),
-        isaacBrowAngry: document.getElementById('isaacBrowAngry'),
-        isaacBrowSad: document.getElementById('isaacBrowSad'),
-        isaacMouthNormal: document.getElementById('isaacMouthNormal'),
-        isaacMouthHappy: document.getElementById('isaacMouthHappy'),
-        isaacMouthShy: document.getElementById('isaacMouthShy'),
-        isaacMouthAngry: document.getElementById('isaacMouthAngry'),
-        isaacMouthSad: document.getElementById('isaacMouthSad'),
-        isaacMouthFear: document.getElementById('isaacMouthFear')
-      };
-
-      const AudioFX = {
-        ctx: null,
-        init() {
-          try {
-            if (!this.ctx) {
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (AudioCtx) this.ctx = new AudioCtx();
-            }
-            if (this.ctx && this.ctx.state === 'suspended') {
-              this.ctx.resume();
-            }
-          } catch (e) {}
-        },
-        playTone(freqs, durations, type = 'sine', volume = 0.08) {
-          if (!state.soundEnabled) return;
-          try {
-            this.init();
-            if (!this.ctx) return;
-            let now = this.ctx.currentTime;
-            freqs.forEach((f, idx) => {
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = type;
-              osc.frequency.setValueAtTime(f, now);
-              gain.gain.setValueAtTime(volume, now);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + durations[idx]);
-              osc.connect(gain);
-              gain.connect(this.ctx.destination);
-              osc.start(now);
-              osc.stop(now + durations[idx]);
-              now += durations[idx] * 0.7;
-            });
-          } catch (e) {}
-        },
-        playKiss() { this.playTone([520, 780], [0.08, 0.14], 'sine', 0.09); },
-        playHappy() { this.playTone([523.25, 659.25, 783.99, 1046.5], [0.09, 0.09, 0.09, 0.2], 'triangle', 0.08); },
-        playShyMax() { this.playTone([440, 554.37, 659.25], [0.12, 0.12, 0.25], 'sine', 0.08); },
-        playSadOrAngry() { this.playTone([320, 260, 210], [0.14, 0.14, 0.25], 'triangle', 0.08); }
-      };
-
-      function setSyncStatus(mode, labelText) {
-        if (mode === 'cloud') {
-          dom.syncDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
-        } else {
-          dom.syncDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0';
-        }
-        dom.syncModeTag.textContent = labelText || (mode === 'cloud' ? 'Firebase RTDB' : 'Tempo real');
-      }
-
-      function renderVisualMood(targetChar, moodKey) {
-        const meta = MOOD_META[moodKey] || MOOD_META.happy;
-
-        if (targetChar === 'maria') {
-          state.mariaMood = meta.key;
-          dom.mariaMoodPill.textContent = meta.icon;
-          dom.mariaBodyGroup.classList.remove('state-happy', 'state-fear', 'state-angry', 'state-sad');
-
-          [dom.eyesNormal, dom.eyesBlink, dom.eyesHappyArc, dom.eyesSad, dom.eyesFear].forEach(el => { el.style.opacity = '0'; });
-          [dom.browNormal, dom.browAngry, dom.browSad].forEach(el => { el.style.opacity = '0'; });
-          [dom.mouthNormal, dom.mouthHappy, dom.mouthShy, dom.mouthAngry, dom.mouthSad, dom.mouthFear].forEach(el => { el.style.opacity = '0'; });
-
-          if (meta.key === 'happy' || meta.key === 'fancam') {
-            dom.eyesHappyArc.style.opacity = '1';
-            dom.browNormal.style.opacity = '1';
-            dom.mouthHappy.style.opacity = '1';
-            dom.mariaBodyGroup.classList.add('state-happy');
-          } else if (meta.key === 'shy') {
-            dom.eyesNormal.style.opacity = '1';
-            dom.browSad.style.opacity = '1';
-            dom.mouthShy.style.opacity = '1';
-          } else if (meta.key === 'angry') {
-            dom.eyesNormal.style.opacity = '1';
-            dom.browAngry.style.opacity = '1';
-            dom.mouthAngry.style.opacity = '1';
-            dom.mariaBodyGroup.classList.add('state-angry');
-          } else if (meta.key === 'sad') {
-            dom.eyesSad.style.opacity = '1';
-            dom.browSad.style.opacity = '1';
-            dom.mouthSad.style.opacity = '1';
-            dom.mariaBodyGroup.classList.add('state-sad');
-          } else if (meta.key === 'fear') {
-            dom.eyesFear.style.opacity = '1';
-            dom.browSad.style.opacity = '1';
-            dom.mouthFear.style.opacity = '1';
-            dom.mariaBodyGroup.classList.add('state-fear');
-          }
-        } else {
-          state.isaacMood = meta.key;
-          dom.isaacMoodPill.textContent = meta.icon;
-          dom.isaacBodyGroup.classList.remove('state-happy', 'state-fear', 'state-angry', 'state-sad');
-
-          [dom.isaacEyesNormal, dom.isaacEyesBlink, dom.isaacEyesHappyArc, dom.isaacEyesSad, dom.isaacEyesFear].forEach(el => { el.style.opacity = '0'; });
-          [dom.isaacBrowNormal, dom.isaacBrowAngry, dom.isaacBrowSad].forEach(el => { el.style.opacity = '0'; });
-          [dom.isaacMouthNormal, dom.isaacMouthHappy, dom.isaacMouthShy, dom.isaacMouthAngry, dom.isaacMouthSad, dom.isaacMouthFear].forEach(el => { el.style.opacity = '0'; });
-
-          if (meta.key === 'happy' || meta.key === 'fancam') {
-            dom.isaacEyesHappyArc.style.opacity = '1';
-            dom.isaacBrowNormal.style.opacity = '1';
-            dom.isaacMouthHappy.style.opacity = '1';
-            dom.isaacBodyGroup.classList.add('state-happy');
-          } else if (meta.key === 'shy') {
-            dom.isaacEyesNormal.style.opacity = '1';
-            dom.isaacBrowSad.style.opacity = '1';
-            dom.isaacMouthShy.style.opacity = '1';
-          } else if (meta.key === 'angry') {
-            dom.isaacEyesNormal.style.opacity = '1';
-            dom.isaacBrowAngry.style.opacity = '1';
-            dom.isaacMouthAngry.style.opacity = '1';
-            dom.isaacBodyGroup.classList.add('state-angry');
-          } else if (meta.key === 'sad') {
-            dom.isaacEyesSad.style.opacity = '1';
-            dom.isaacBrowSad.style.opacity = '1';
-            dom.isaacMouthSad.style.opacity = '1';
-            dom.isaacBodyGroup.classList.add('state-sad');
-          } else if (meta.key === 'fear') {
-            dom.isaacEyesFear.style.opacity = '1';
-            dom.isaacBrowSad.style.opacity = '1';
-            dom.isaacMouthFear.style.opacity = '1';
-            dom.isaacBodyGroup.classList.add('state-fear');
-          }
-        }
-
-        updateHandsAndCoverVisibility();
-        highlightActiveMoodButtons();
-      }
-
-      function highlightActiveMoodButtons() {
-        const currentMoodOfActiveRole = state.activeRole === 'isaac' ? state.isaacMood : state.mariaMood;
-        const meta = MOOD_META[currentMoodOfActiveRole] || MOOD_META.happy;
-
-        dom.activeMoodTargetName.textContent = state.activeRole === 'isaac' ? 'Isaac' : 'Maria';
-        dom.activeMoodTargetName.className = state.activeRole === 'isaac' ? 'text-teal-700' : 'text-pink-600';
-        dom.activeMoodLabel.textContent = `${meta.icon} ${meta.label}`;
-        dom.activeMoodLabel.className = state.activeRole === 'isaac'
-          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700'
-          : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-50 text-pink-600';
-
-        document.querySelectorAll('.mood-btn').forEach(btn => {
-          const m = btn.getAttribute('data-mood');
-          if (m === currentMoodOfActiveRole) {
-            btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-700', 'scale-105');
-          } else {
-            btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-700', 'scale-105');
-          }
-        });
-      }
-
-      function updateRoleUI() {
-        if (state.activeRole === 'isaac') {
-          dom.roleBadge.textContent = 'Sou o Isaac';
-          dom.selectIsaacBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 bg-teal-500 text-white border-teal-600 shadow-sm';
-          dom.selectMariaBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 bg-white/90 text-pink-600 border-pink-200 hover:bg-pink-50';
-          dom.isaacSlot.classList.add('char-active-ring');
-          dom.mariaSlot.classList.remove('char-active-ring');
-          dom.modalRoleIsaac.className = 'py-2 px-3 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-800 font-bold text-xs';
-          dom.modalRoleMaria.className = 'py-2 px-3 rounded-xl border-2 border-pink-200 bg-white text-pink-600 font-bold text-xs';
-        } else {
-          dom.roleBadge.textContent = 'Sou a Maria';
-          dom.selectMariaBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 bg-pink-500 text-white border-pink-600 shadow-sm';
-          dom.selectIsaacBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 bg-white/90 text-teal-700 border-teal-200 hover:bg-teal-50';
-          dom.mariaSlot.classList.add('char-active-ring');
-          dom.isaacSlot.classList.remove('char-active-ring');
-          dom.modalRoleMaria.className = 'py-2 px-3 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold text-xs';
-          dom.modalRoleIsaac.className = 'py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-teal-700 font-bold text-xs';
-        }
-        highlightActiveMoodButtons();
-      }
-
-      function updateHandsAndCoverVisibility() {
-        if (state.isHidingFace) {
-          dom.armsNormal.style.opacity = '0';
-          dom.armsHappy.style.opacity = '0';
-          dom.isaacArmsNormal.style.opacity = '0';
-          dom.isaacArmsHappy.style.opacity = '0';
-          dom.isaacHideHands.style.opacity = '1';
-          dom.isaacHideHands.style.transform = 'translateY(0px)';
-
-          if (state.hideMode === 'pillow') {
-            dom.hideFacePillow.style.opacity = '1';
-            dom.hideFacePillow.style.transform = 'translateY(0px) scale(1)';
-            dom.hideFaceHands.style.opacity = '0';
-          } else {
-            dom.hideFaceHands.style.opacity = '1';
-            dom.hideFaceHands.style.transform = 'translateY(0px)';
-            dom.hideFacePillow.style.opacity = '0';
-          }
-        } else {
-          dom.hideFacePillow.style.opacity = '0';
-          dom.hideFacePillow.style.transform = 'translateY(36px) scale(0.9)';
-          dom.hideFaceHands.style.opacity = '0';
-          dom.hideFaceHands.style.transform = 'translateY(28px)';
-          dom.isaacHideHands.style.opacity = '0';
-          dom.isaacHideHands.style.transform = 'translateY(28px)';
-
-          const mariaIsHappy = state.mariaMood === 'happy' || state.mariaMood === 'fancam';
-          const isaacIsHappy = state.isaacMood === 'happy' || state.isaacMood === 'fancam';
-
-          dom.armsNormal.style.opacity = mariaIsHappy ? '0' : '1';
-          dom.armsHappy.style.opacity = mariaIsHappy ? '1' : '0';
-          dom.isaacArmsNormal.style.opacity = isaacIsHappy ? '0' : '1';
-          dom.isaacArmsHappy.style.opacity = isaacIsHappy ? '1' : '0';
-        }
-      }
-
-      function updateBlushMeter(newValue, preferredHideMode = 'hands', customSpeech = null, speaker = 'Maria') {
-        state.blushLevel = Math.max(0, Math.min(100, newValue));
-        dom.blushBarFill.style.height = `${state.blushLevel}%`;
-        dom.blushPercentText.textContent = `${state.blushLevel}%`;
-
-        const moodBoost = (state.mariaMood === 'shy' || state.isaacMood === 'shy') ? 0.35 : 0;
-        const cheekOpacity = Math.min(1, 0.12 + (state.blushLevel / 100) * 0.88 + moodBoost);
-        dom.blushContainer.style.opacity = cheekOpacity.toFixed(2);
-        dom.isaacBlushContainer.style.opacity = cheekOpacity.toFixed(2);
-
-        if (state.blushLevel >= 100) {
-          dom.blushMeterIcon.textContent = '🙈';
-          state.isHidingFace = true;
-          state.hideMode = preferredHideMode;
-          renderVisualMood('maria', 'shy');
-          renderVisualMood('isaac', 'shy');
-          updateHandsAndCoverVisibility();
-          AudioFX.playShyMax();
-
-          const activeMoodKey = speaker === 'Isaac' ? state.isaacMood : state.mariaMood;
-          setSpeech(
-            speaker,
-            activeMoodKey,
-            customSpeech || (preferredHideMode === 'pillow'
-              ? 'Chegou em 100%!! Vou esconder o rosto na almofada de tanta vergonha!! 🙈💕'
-              : 'Chegou em 100%!! Escondendo o rosto de tanta vergonha!! 🙈💦')
-          );
-
-          clearTimeout(state.hideTimeout);
-          state.hideTimeout = setTimeout(() => {
-            state.isHidingFace = false;
-            updateHandsAndCoverVisibility();
-            if (state.blushLevel >= 100) {
-              updateBlushMeter(65, 'hands', 'Ufa... deu uma aliviada, mas o rosto ainda tá bem quente 😳', speaker);
-            }
-          }, 4000);
-        } else if (state.blushLevel >= 70) {
-          dom.blushMeterIcon.textContent = '🥵';
-        } else if (state.blushLevel >= 35) {
-          dom.blushMeterIcon.textContent = '😳';
-        } else {
-          dom.blushMeterIcon.textContent = '😊';
-        }
-      }
-
-      function setSpeech(speaker, moodKey, text) {
-        const meta = MOOD_META[moodKey] || MOOD_META.happy;
-        dom.speakerTag.textContent = speaker;
-        if (speaker === 'Isaac') {
-          dom.speakerTag.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.2 rounded-full bg-teal-100 text-teal-700';
-        } else {
-          dom.speakerTag.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.2 rounded-full bg-pink-100 text-pink-600';
-        }
-        dom.replyMoodBadge.textContent = `Humor: ${meta.badge}`;
-        dom.speechText.textContent = text;
-        dom.speechBubble.style.transform = 'scale(1.03)';
-        setTimeout(() => {
-          dom.speechBubble.style.transform = 'scale(1)';
-        }, 180);
-      }
-
-      function spawnKissMark(relX, relY) {
-        const rect = dom.stageArea.getBoundingClientRect();
-        const x = typeof relX === 'number' ? relX * rect.width : rect.width * 0.5;
-        const y = typeof relY === 'number' ? relY * rect.height : rect.height * 0.4;
-        const rot = Math.floor(Math.random() * 40) - 20;
-
-        const kissEl = document.createElement('div');
-        kissEl.className = 'kiss-mark';
-        kissEl.style.left = `${x}px`;
-        kissEl.style.top = `${y}px`;
-        kissEl.style.setProperty('--rot', `${rot}deg`);
-        kissEl.innerHTML = `
-          <svg width="34" height="26" viewBox="0 0 40 30">
-            <path d="M4,15 C10,7 17,9 20,12 C23,9 30,7 36,15 C30,17 24,16 20,15 C16,16 10,17 4,15 Z" fill="#f43f5e"/>
-            <path d="M6,16 C12,25 28,25 34,16 C27,18 13,18 6,16 Z" fill="#e11d48"/>
-          </svg>
-        `;
-        dom.effectsLayer.appendChild(kissEl);
-        setTimeout(() => kissEl.remove(), 2500);
-      }
-
-      function spawnFloatingParticles(emojis, count = 4) {
-        for (let i = 0; i < count; i++) {
-          setTimeout(() => {
-            const el = document.createElement('div');
-            el.className = 'floating-emoji';
-            el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-            el.style.left = `${24 + Math.random() * 46}%`;
-            el.style.top = `${24 + Math.random() * 32}%`;
-            dom.effectsLayer.appendChild(el);
-            setTimeout(() => el.remove(), 1800);
-          }, i * 130);
-        }
-      }
-
-      function syncBroadcast(extra = {}) {
-        if (window.MariaIsaacBridge) {
-          window.MariaIsaacBridge.publishRoomState({
-            mariaMood: state.mariaMood,
-            isaacMood: state.isaacMood,
-            blushLevel: state.blushLevel,
-            isHidingFace: state.isHidingFace,
-            hideMode: state.hideMode,
-            speaker: dom.speakerTag.textContent,
-            replyMood: dom.replyMoodBadge.textContent.replace(/^Humor:\s*/, ''),
-            speech: dom.speechText.textContent,
-            ...extra
-          });
-        }
-      }
-
-      function buildMoodDrivenReply(responderName, responderMood, normalizedMsg, rawText) {
-        const mentionsIsaac = /\b(isaac|namorado|namora|namorando|crush)\b/.test(normalizedMsg);
-        const mentionsJao = /\b(jao|me lambe|pilantra|alinhamento milenar|lobos|pirata|super)\b/.test(normalizedMsg);
-        const mentionsBts = /\b(bts|jungkook|jimin|taehyung|yoongi|suga|jin|jhope|namjoon|army|kpop)\b/.test(normalizedMsg);
-        const isCompliment = /\b(linda|fofa|bonita|perfeita|maravilhosa|gata|princesa|amo|adoro|incrivel|lindo|fofo|legal|cachos|olhos)\b/.test(normalizedMsg);
-        const isOffense = /\b(feia|chata|boba|burra|idiota|odeio|ridicula|horrivel|irritante|cala boca|lixo|mancada|feio|chato|bobao)\b/.test(normalizedMsg);
-        const isFear = /\b(buu+|fantasma|monstro|medo|assombracao|barata|aranha|escuro|susto)\b/.test(normalizedMsg);
-
-        if (responderMood === 'fancam' || mentionsJao || mentionsBts) {
-          const subject = mentionsJao && !mentionsBts ? 'do Jão' : mentionsBts && !mentionsJao ? 'do BTS' : 'do Jão e do BTS';
-          return {
-            moodKey: 'fancam',
-            text: `Aaaaa falar ${subject} me deixa super animada e feliz!! Já tô no clima de música e energia lá em cima! 🎶💜✨`
-          };
-        }
-
-        if (responderName === 'Maria' && mentionsIsaac) {
-          return {
-            moodKey: 'shy',
-            text: `A-ah?! Falar do Isaac assim do nada me deixa toda corada e sem graça... 😳💕`
-          };
-        }
-
-        if (responderMood === 'happy') {
-          if (isCompliment) return { moodKey: 'happy', text: `Ownn, obrigadaaa! Fiquei super feliz com isso, sério mesmo! 🥰✨` };
-          if (isOffense) return { moodKey: 'happy', text: `Hihihi, até tentando provocar eu tô de bom humor hoje, não vai colar não! 😄💕` };
-          return { moodKey: 'happy', text: `Adorei ler isso! Tô super de boa e feliz conversando com você por aqui! 😊✨` };
-        }
-
-        if (responderMood === 'shy') {
-          return {
-            moodKey: 'shy',
-            text: `E-ei... você falando "${rawText}" assim me deixa toda envergonhada e corada... 😳🌸`
-          };
-        }
-
-        if (responderMood === 'angry') {
-          if (isOffense) return { moodKey: 'angry', text: `Nossa, que mancada! Por que você tá falando isso?! Já tô com raiva aqui! 😠💢` };
-          return { moodKey: 'angry', text: `Hmpf... tô meio emburrada agora, mas li o que você mandou, viu? 😤` };
-        }
-
-        if (responderMood === 'sad') {
-          if (isOffense) return { moodKey: 'sad', text: `Nossa, que mancada... por que você tá falando isso? Fiquei tristinha agora... 😢💧` };
-          return { moodKey: 'sad', text: `Ai... li sua mensagem, mas hoje eu tô meio tristinha por aqui... 🥺` };
-        }
-
-        if (responderMood === 'fear') {
-          if (isFear) return { moodKey: 'fear', text: `AIII QUE SUSTO!! Eu morro de medo disso, não assusta assim! 😨💦` };
-          return { moodKey: 'fear', text: `Eita, tô toda assustada e tensa aqui... fala baixinho comigo! 😰` };
-        }
-
-        return { moodKey: responderMood || 'happy', text: `Recebi aqui! Bora continuar o papo 😊` };
-      }
-
-      function normalizeText(raw) {
-        const clean = raw
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^\w\s?]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        const slangMap = {
-          vc: 'voce', pq: 'porque', tb: 'tambem', tbm: 'tambem',
-          td: 'tudo', vdd: 'verdade', mds: 'meu deus', cmg: 'comigo',
-          n: 'nao', nn: 'nao', s: 'sim', ss: 'sim', eh: 'e',
-          oq: 'o que', hj: 'hoje', mt: 'muito', mto: 'muito'
-        };
-        return clean.split(' ').map(w => slangMap[w] || w).join(' ');
-      }
-
-      function handleSendMessage(rawText) {
-        const text = rawText.trim();
-        if (!text) return;
-        const norm = normalizeText(text);
-
-        const senderIsIsaac = state.activeRole === 'isaac';
-        const responderName = senderIsIsaac ? 'Maria' : 'Isaac';
-        const responderMood = senderIsIsaac ? state.mariaMood : state.isaacMood;
-
-        const decision = buildMoodDrivenReply(responderName, responderMood, norm, text);
-
-        if (responderName === 'Maria') {
-          renderVisualMood('maria', decision.moodKey);
-        } else {
-          renderVisualMood('isaac', decision.moodKey);
-        }
-
-        if (decision.moodKey === 'shy') {
-          const nextBlush = Math.min(100, state.blushLevel + 15);
-          updateBlushMeter(nextBlush, 'hands', decision.text, responderName);
-          spawnFloatingParticles(['😳', '💕'], 3);
-        } else if (decision.moodKey === 'fancam' || decision.moodKey === 'happy') {
-          AudioFX.playHappy();
-          spawnFloatingParticles(decision.moodKey === 'fancam' ? ['💜', '🎶', '✨'] : ['✨', '💖'], 4);
-          setSpeech(responderName, decision.moodKey, decision.text);
-        } else if (decision.moodKey === 'angry' || decision.moodKey === 'sad' || decision.moodKey === 'fear') {
-          AudioFX.playSadOrAngry();
-          setSpeech(responderName, decision.moodKey, decision.text);
-        } else {
-          setSpeech(responderName, decision.moodKey, decision.text);
-        }
-
-        syncBroadcast();
-      }
-
-      function handleFaceKiss(targetChar, clientX, clientY, fromRemote = false) {
-        if (dom.tapHint) dom.tapHint.style.opacity = '0';
-        const rect = dom.stageArea.getBoundingClientRect();
-        const relX = clientX ? (clientX - rect.left) / rect.width : (targetChar === 'isaac' ? 0.32 : 0.62);
-        const relY = clientY ? (clientY - rect.top) / rect.height : 0.36;
-
-        spawnKissMark(relX, relY);
-        spawnFloatingParticles(['💋', '💕'], 2);
-        AudioFX.playKiss();
-
-        const nextBlush = Math.min(100, state.blushLevel + 5);
-        const hideChoice = Math.random() > 0.5 ? 'pillow' : 'hands';
-
-        if (targetChar === 'maria') {
-          renderVisualMood('maria', 'shy');
-          const text = nextBlush < 100
-            ? 'Ai paraaa, beijinho no rosto! Tô ficando bem corada... 😳💋'
-            : undefined;
-          updateBlushMeter(nextBlush, hideChoice, text, 'Maria');
-        } else {
-          renderVisualMood('isaac', 'shy');
-          const text = nextBlush < 100
-            ? 'Eita, pegou de surpresa! Fiquei todo sem graça aqui... 😳💚'
-            : undefined;
-          updateBlushMeter(nextBlush, 'hands', text, 'Isaac');
-        }
-
-        if (!fromRemote) {
-          syncBroadcast({ kissEvent: { relX, relY, ts: Date.now() } });
-        }
-      }
-
-      document.querySelectorAll('.mood-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const moodKey = btn.getAttribute('data-mood');
-          if (!MOOD_META[moodKey]) return;
-
-          const targetChar = state.activeRole;
-          const displayChar = targetChar === 'isaac' ? 'Isaac' : 'Maria';
-          renderVisualMood(targetChar, moodKey);
-
-          if (moodKey === 'shy') {
-            updateBlushMeter(Math.max(state.blushLevel, 55), 'hands', `${displayChar} escolheu o humor Corada / Vergonha! 😳💕`, displayChar);
-          } else if (moodKey === 'fancam') {
-            AudioFX.playHappy();
-            spawnFloatingParticles(['💜', '🎶', '✨'], 4);
-            setSpeech(displayChar, moodKey, `${displayChar} entrou no modo Jão & BTS! Bora curtir! 🎶💜✨`);
-          } else if (moodKey === 'happy') {
-            AudioFX.playHappy();
-            setSpeech(displayChar, moodKey, `${displayChar} agora tá com o humor Feliz! 😊✨`);
-          } else if (moodKey === 'angry') {
-            AudioFX.playSadOrAngry();
-            setSpeech(displayChar, moodKey, `${displayChar} mudou o humor para Raiva / Emburrada! 😠💢`);
-          } else if (moodKey === 'sad') {
-            AudioFX.playSadOrAngry();
-            setSpeech(displayChar, moodKey, `${displayChar} mudou o humor para Triste! 😢💧`);
-          } else if (moodKey === 'fear') {
-            AudioFX.playSadOrAngry();
-            setSpeech(displayChar, moodKey, `${displayChar} mudou o humor para Medo / Assustada! 😨💦`);
-          }
-
-          syncBroadcast();
-        });
-      });
-
-      dom.mariaFaceHitbox.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        handleFaceKiss('maria', e.clientX, e.clientY, false);
-      });
-
-      dom.isaacFaceHitbox.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        handleFaceKiss('isaac', e.clientX, e.clientY, false);
-      });
-
-      setInterval(() => {
-        if (!state.isHidingFace) {
-          if (state.mariaMood === 'shy') {
-            dom.eyesNormal.style.opacity = '0';
-            dom.eyesBlink.style.opacity = '1';
-            setTimeout(() => {
-              dom.eyesBlink.style.opacity = '0';
-              if (state.mariaMood === 'shy') dom.eyesNormal.style.opacity = '1';
-            }, 150);
-          }
-          if (state.isaacMood === 'shy') {
-            dom.isaacEyesNormal.style.opacity = '0';
-            dom.isaacEyesBlink.style.opacity = '1';
-            setTimeout(() => {
-              dom.isaacEyesBlink.style.opacity = '0';
-              if (state.isaacMood === 'shy') dom.isaacEyesNormal.style.opacity = '1';
-            }, 150);
-          }
-        }
-      }, 3600);
-
-      window.MariaIsaacApp = {
-        clientId,
-        setSyncStatus,
-        applyRemoteState(payload, playFeedback = false) {
-          if (typeof payload.blushLevel === 'number') {
-            state.blushLevel = payload.blushLevel;
-            dom.blushBarFill.style.height = `${state.blushLevel}%`;
-            dom.blushPercentText.textContent = `${state.blushLevel}%`;
-            const cheekOpacity = Math.min(1, 0.12 + (state.blushLevel / 100) * 0.88);
-            dom.blushContainer.style.opacity = cheekOpacity.toFixed(2);
-            dom.isaacBlushContainer.style.opacity = cheekOpacity.toFixed(2);
-            dom.blushMeterIcon.textContent = state.blushLevel >= 100 ? '🙈' : state.blushLevel >= 70 ? '🥵' : state.blushLevel >= 35 ? '😳' : '😊';
-          }
-
-          if (typeof payload.isHidingFace === 'boolean') {
-            state.isHidingFace = payload.isHidingFace;
-            if (payload.hideMode) state.hideMode = payload.hideMode;
-          }
-
-          if (payload.mariaMood) renderVisualMood('maria', payload.mariaMood);
-          if (payload.isaacMood) renderVisualMood('isaac', payload.isaacMood);
-          updateHandsAndCoverVisibility();
-
-          if (payload.kissEvent && playFeedback) {
-            spawnKissMark(payload.kissEvent.relX, payload.kissEvent.relY);
-            spawnFloatingParticles(['💋', '💕'], 2);
-            AudioFX.playKiss();
-          }
-
-          if (payload.speech) {
-            const matchedMoodEntry = Object.values(MOOD_META).find(m => m.badge === payload.replyMood);
-            setSpeech(payload.speaker || 'Maria', matchedMoodEntry ? matchedMoodEntry.key : 'happy', payload.speech);
-          }
-        }
-      };
-
-      dom.selectIsaacBtn.addEventListener('click', () => {
-        state.activeRole = 'isaac';
-        updateRoleUI();
-      });
-
-      dom.selectMariaBtn.addEventListener('click', () => {
-        state.activeRole = 'maria';
-        updateRoleUI();
-      });
-
-      dom.openRoomModalBtn.addEventListener('click', () => {
-        dom.roomCodeInput.value = state.roomCode;
-        dom.roomModal.classList.remove('hidden');
-        dom.roomModal.classList.add('flex');
-      });
-
-      dom.closeRoomModalBtn.addEventListener('click', () => {
-        dom.roomModal.classList.add('hidden');
-        dom.roomModal.classList.remove('flex');
-      });
-
-      dom.modalRoleIsaac.addEventListener('click', () => {
-        state.activeRole = 'isaac';
-        updateRoleUI();
-      });
-
-      dom.modalRoleMaria.addEventListener('click', () => {
-        state.activeRole = 'maria';
-        updateRoleUI();
-      });
-
-      dom.randomRoomBtn.addEventListener('click', () => {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        dom.roomCodeInput.value = code;
-      });
-
-      dom.connectRoomBtn.addEventListener('click', async () => {
-        if (window.MariaIsaacBridge && window.MariaIsaacBridge.reinitFirebase) {
-          await window.MariaIsaacBridge.reinitFirebase();
-        }
-
-        const code = (dom.roomCodeInput.value || 'CASAL26').toUpperCase().trim();
-        state.roomCode = code;
-        dom.headerRoomCode.textContent = code;
-        if (window.MariaIsaacBridge) {
-          window.MariaIsaacBridge.subscribeToRoom(code);
-        }
-
-        dom.roomModal.classList.add('hidden');
-        dom.roomModal.classList.remove('flex');
-        const activeName = state.activeRole === 'isaac' ? 'Isaac' : 'Maria';
-        const activeMood = state.activeRole === 'isaac' ? state.isaacMood : state.mariaMood;
-        setSpeech(activeName, activeMood, `Conectado na sala ${code}! Tudo sincroniza em tempo real ✨`);
-        syncBroadcast();
-      });
-
-      dom.chatForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = dom.chatInput.value;
-        if (!val.trim()) return;
-        dom.chatInput.value = '';
-        handleSendMessage(val);
-      });
-
-      document.querySelectorAll('.quick-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const msg = btn.getAttribute('data-msg');
-          if (msg) handleSendMessage(msg);
-        });
-      });
-
-      dom.soundToggleBtn.addEventListener('click', () => {
-        state.soundEnabled = !state.soundEnabled;
-        dom.soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
-        if (state.soundEnabled) AudioFX.playHappy();
-      });
-
-      dom.calmBtn.addEventListener('click', () => {
-        clearTimeout(state.hideTimeout);
-        state.isHidingFace = false;
-        dom.effectsLayer.innerHTML = '';
-        renderVisualMood('maria', 'happy');
-        renderVisualMood('isaac', 'happy');
-        updateBlushMeter(0, 'hands', 'Beijinhos limpos e vergonha zerada! Prontos pro papo 😊💕', 'Maria');
-        syncBroadcast();
-      });
-
-      updateRoleUI();
-      renderVisualMood('maria', 'happy');
-      renderVisualMood('isaac', 'happy');
-      updateBlushMeter(0);
-    })();
+    clearBlushBtn.addEventListener("click", () => {
+      const room = getSanitizedRoom();
+      renderBlush(0);
+      set(ref(db, `rooms/${room}/blush`), 0);
+      partnerReactionEl.textContent = "";
+    });
+
+    updateStateBtn.addEventListener("click", () => publishMyState());
+
+    partnerAvatarEl.addEventListener("click", () => sendReaction("um toque no rosto 👉", 5, true));
+    pokeBtn.addEventListener("click", () => sendReaction("um toque 👉", 5, false));
+    kissBtn.addEventListener("click", () => sendReaction("um beijo 😘", 15, true));
+    complimentBtn.addEventListener("click", () => sendReaction("um elogio 💗", 10, true));
+    teaseBtn.addEventListener("click", () => sendReaction("uma provocação 😜", 8, true));
+    blushBtn.addEventListener("click", () => sendReaction("vergonha 😳", 10, true));
+
+    sendChatBtn.addEventListener("click", sendMessage);
+    chatInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    connectRoom();
   </script>
 </body>
 </html>
